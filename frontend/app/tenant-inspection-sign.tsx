@@ -351,7 +351,9 @@ export default function TenantInspectionSignScreen() {
             </Text>
             <SignaturePad
               onSave={handleSign}
-              onClear={() => {}}
+              onCancel={() => setShowSignatureModal(false)}
+              signerName={user?.name || ''}
+              signerRole="tenant"
             />
             {saving && (
               <View style={styles.savingOverlay}>

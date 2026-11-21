@@ -116,7 +116,7 @@ export default function MarketDetailScreen() {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
-          user_id: user?._id || '',
+          user_id: user?.id || '',
           user_name: user?.name || 'Visitante',
           user_phone: user?.phone || '',
           user_email: user?.email || '',

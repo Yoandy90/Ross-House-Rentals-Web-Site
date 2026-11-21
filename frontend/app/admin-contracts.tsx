@@ -18,6 +18,7 @@ import { formatCurrency } from '../src/utils/formatters';
 
 interface Contract {
   _id: string;
+  deposit_amount?: number;
   tenant_name: string;
   property_name: string;
   start_date: string;

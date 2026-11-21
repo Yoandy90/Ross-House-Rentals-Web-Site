@@ -1,11 +1,12 @@
-import React, { useRef, useState, useCallback } from 'react';
-import { View, StyleSheet, TouchableOpacity, Text, Dimensions, Platform } from 'react-native';
+import React, { useRef, useState } from 'react';
+import { View, StyleSheet, TouchableOpacity, Text, Dimensions } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
 import { Ionicons } from '@expo/vector-icons';
-import Svg, { Path } from 'react-native-svg';
+import SignatureScreen, { SignatureViewRef } from 'react-native-signature-canvas';
 
 interface SignaturePadProps {
-  onSave: (signatureBase64: string) => void;
+  /** Receives a PNG data URL (data:image/png;base64,...) — the only format the API accepts. */
+  onSave: (signatureDataUrl: string) => void;
   onCancel: () => void;
   signerName: string;
   signerRole: 'admin' | 'tenant';
@@ -15,68 +16,28 @@ const { width: SCREEN_WIDTH } = Dimensions.get('window');
 const PAD_WIDTH = SCREEN_WIDTH - 48;
 const PAD_HEIGHT = 200;
 
+const CANVAS_STYLE = `.m-signature-pad { box-shadow: none; border: none; margin: 0; padding: 0; }
+  .m-signature-pad--body { border: none; margin: 0; }
+  .m-signature-pad--footer { display: none; }
+  body, html { width: 100%; height: 100%; background: #ffffff; }`;
+
 export default function SignaturePad({ onSave, onCancel, signerName, signerRole }: SignaturePadProps) {
-  const [paths, setPaths] = useState<string[]>([]);
-  const [currentPath, setCurrentPath] = useState<string>('');
-  const [isSigning, setIsSigning] = useState(false);
-
-  const handleTouchStart = useCallback((event: any) => {
-    const { locationX, locationY } = event.nativeEvent;
-    setCurrentPath(`M${locationX},${locationY}`);
-    setIsSigning(true);
-  }, []);
-
-  const handleTouchMove = useCallback((event: any) => {
-    if (!isSigning) return;
-    const { locationX, locationY } = event.nativeEvent;
-    setCurrentPath(prev => `${prev} L${locationX},${locationY}`);
-  }, [isSigning]);
-
-  const handleTouchEnd = useCallback(() => {
-    if (currentPath) {
-      setPaths(prev => [...prev, currentPath]);
-      setCurrentPath('');
-    }
-    setIsSigning(false);
-  }, [currentPath]);
+  const sigRef = useRef<SignatureViewRef>(null);
+  const [hasStrokes, setHasStrokes] = useState(false);
 
   const clearSignature = () => {
-    setPaths([]);
-    setCurrentPath('');
+    sigRef.current?.clearSignature();
+    setHasStrokes(false);
   };
 
-  const saveSignature = async () => {
-    if (paths.length === 0) {
-      return;
-    }
-    
-    // Create SVG string and convert to base64
-    const svgContent = `<svg xmlns="http://www.w3.org/2000/svg" width="${PAD_WIDTH}" height="${PAD_HEIGHT}" viewBox="0 0 ${PAD_WIDTH} ${PAD_HEIGHT}"><rect width="100%" height="100%" fill="white"/>${paths.map(p => `<path d="${p}" stroke="#1a1a2e" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/>`).join('')}</svg>`;
-    
-    // Convert to base64 using a cross-platform method
-    let base64: string;
-    if (Platform.OS === 'web') {
-      base64 = btoa(unescape(encodeURIComponent(svgContent)));
-    } else {
-      // For React Native, use a simple base64 encoding
-      const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/=';
-      let result = '';
-      const bytes = new TextEncoder().encode(svgContent);
-      let i = 0;
-      while (i < bytes.length) {
-        const byte1 = bytes[i++] || 0;
-        const byte2 = bytes[i++] || 0;
-        const byte3 = bytes[i++] || 0;
-        result += chars[byte1 >> 2];
-        result += chars[((byte1 & 3) << 4) | (byte2 >> 4)];
-        result += chars[i - 2 < bytes.length ? ((byte2 & 15) << 2) | (byte3 >> 6) : 64];
-        result += chars[i - 1 < bytes.length ? byte3 & 63 : 64];
-      }
-      base64 = result;
-    }
-    
-    const dataUrl = `data:image/svg+xml;base64,${base64}`;
-    onSave(dataUrl);
+  // Asks the canvas for the image; it answers through onOK (or onEmpty).
+  const saveSignature = () => {
+    if (!hasStrokes) return;
+    sigRef.current?.readSignature();
+  };
+
+  const handleOK = (dataUrl: string) => {
+    if (dataUrl && dataUrl !== 'data:image/png;base64,') onSave(dataUrl);
   };
 
   const roleColors = {
@@ -103,38 +64,21 @@ export default function SignaturePad({ onSave, onCancel, signerName, signerRole 
 
       {/* Signature Pad */}
       <View style={styles.padContainer}>
-        <View
-          style={styles.signaturePad}
-          onTouchStart={handleTouchStart}
-          onTouchMove={handleTouchMove}
-          onTouchEnd={handleTouchEnd}
-        >
-          <Svg width={PAD_WIDTH} height={PAD_HEIGHT} style={StyleSheet.absoluteFill}>
-            {paths.map((path, index) => (
-              <Path
-                key={index}
-                d={path}
-                stroke="#1a1a2e"
-                strokeWidth={2}
-                fill="none"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-              />
-            ))}
-            {currentPath && (
-              <Path
-                d={currentPath}
-                stroke="#1a1a2e"
-                strokeWidth={2}
-                fill="none"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-              />
-            )}
-          </Svg>
-          
-          {paths.length === 0 && !currentPath && (
-            <View style={styles.placeholder}>
+        <View style={styles.signaturePad}>
+          <SignatureScreen
+            ref={sigRef}
+            onOK={handleOK}
+            onBegin={() => setHasStrokes(true)}
+            onClear={() => setHasStrokes(false)}
+            webStyle={CANVAS_STYLE}
+            imageType="image/png"
+            backgroundColor="#ffffff"
+            penColor="#1a1a2e"
+            autoClear={false}
+            style={{ width: PAD_WIDTH, height: PAD_HEIGHT }}
+          />
+          {!hasStrokes && (
+            <View style={styles.placeholder} pointerEvents="none">
               <Ionicons name="finger-print-outline" size={40} color="rgba(0,0,0,0.1)" />
               <Text style={styles.placeholderText}>Firme aquí con su dedo</Text>
             </View>
@@ -166,12 +110,12 @@ export default function SignaturePad({ onSave, onCancel, signerName, signerRole 
           </TouchableOpacity>
 
           <TouchableOpacity 
-            style={[styles.saveButton, paths.length === 0 && styles.saveButtonDisabled]} 
+            style={[styles.saveButton, !hasStrokes && styles.saveButtonDisabled]} 
             onPress={saveSignature}
-            disabled={paths.length === 0}
+            disabled={!hasStrokes}
           >
             <LinearGradient
-              colors={paths.length > 0 ? [colors.primary, colors.secondary] : ['#444', '#333']}
+              colors={hasStrokes ? [colors.primary, colors.secondary] : ['#444', '#333']}
               style={StyleSheet.absoluteFill}
               start={{ x: 0, y: 0 }}
               end={{ x: 1, y: 1 }}
