@@ -10,10 +10,11 @@ const nextConfig = {
   
   // Build optimizations
   typescript: {
-    ignoreBuildErrors: true,
+    // Type errors must fail the build (they were hiding real bugs).
+    ignoreBuildErrors: false,
   },
   eslint: {
-    ignoreDuringBuilds: true,
+    ignoreDuringBuilds: false,
   },
   
   // Image optimization

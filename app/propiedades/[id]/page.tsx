@@ -10,6 +10,7 @@ import {
   Phone, Mail, Calendar, Send, Loader2, Check, Home as HomeIcon, Tag, Sparkles,
 } from 'lucide-react'
 import { useLanguage } from '../../i18n/LanguageContext'
+import { jsonLdString } from '../../lib/safeHtml'
 import Navbar from '../../components/Navbar'
 import Footer from '../../sections/Footer'
 import PropertyCard, { PropertyListItem } from '../../components/PropertyCard'
@@ -213,7 +214,7 @@ export default function PropertyDetailPage() {
 
   return (
     <>
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLdString(jsonLd) }} />
       <Navbar />
       <main className="bg-gray-50 min-h-screen">
         {/* Breadcrumb */}

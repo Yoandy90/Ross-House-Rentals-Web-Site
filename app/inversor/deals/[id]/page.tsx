@@ -3,7 +3,7 @@
 import React, { useEffect, useState, useCallback } from 'react';
 import { useParams } from 'next/navigation';
 import Link from 'next/link';
-import { useInvestorAuth } from '../../layout';
+import { useInvestorAuth } from '../../auth-context';
 import {
   ArrowLeft, DollarSign, TrendingUp, Target, Users, Activity, Building2,
   CheckCircle2, Clock, FileText, Download, Calendar, PenTool, ShieldCheck,

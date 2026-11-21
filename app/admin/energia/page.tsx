@@ -1,6 +1,6 @@
 'use client';
 import React, { useState, useEffect, useCallback } from 'react';
-import { useAdminAuth } from '../layout';
+import { useAdminAuth } from '../auth-context';
 import { Zap, Plug, RefreshCw, Trash2, ExternalLink, TrendingUp, TrendingDown, AlertCircle, Activity, ShieldCheck, Copy, Send } from 'lucide-react';
 
 interface Property {

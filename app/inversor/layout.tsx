@@ -5,20 +5,7 @@ import { useRouter, usePathname } from 'next/navigation';
 import Link from 'next/link';
 import { LayoutDashboard, Briefcase, TrendingUp, FileText, LogOut, Building2 } from 'lucide-react';
 
-type InvestorCtx = {
-  user: any;
-  token: string;
-  headers: () => HeadersInit;
-  logout: () => void;
-};
-
-const Ctx = createContext<InvestorCtx | null>(null);
-
-export const useInvestorAuth = () => {
-  const v = useContext(Ctx);
-  if (!v) throw new Error('useInvestorAuth must be inside InvestorLayout');
-  return v;
-};
+import { Ctx, type InvestorCtx } from './auth-context';
 
 export default function InvestorLayout({ children }: { children: React.ReactNode }) {
   const router = useRouter();

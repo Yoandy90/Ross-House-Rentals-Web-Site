@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
-import { useAdminAuth } from '../layout';
+import { useAdminAuth } from '../auth-context';
 import {
   Smartphone, Users, Apple, Wifi, WifiOff, RefreshCw, Loader2,
   Search, Download, Send, TrendingUp, Sparkles, X, Check, MessageSquare, Mail, PieChart,

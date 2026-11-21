@@ -3,6 +3,7 @@
 import React, { useState, useRef, useEffect, useCallback } from 'react';
 import { MessageCircle, X, Send, Loader2, Sparkles, CheckCircle2 } from 'lucide-react';
 import { trackEvent } from './VisitorTracker';
+import { escapeHtml } from '../lib/safeHtml';
 
 interface ChatMsg {
   role: 'user' | 'assistant';
@@ -15,8 +16,7 @@ const OPEN_KEY = 'rh_chatbot_open';
 
 // Markdown ultra-mínimo (negritas, links, listas).
 function mdInline(s: string): string {
-  return s
-    .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+  return escapeHtml(s)
     .replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>')
     .replace(/(https?:\/\/[^\s)]+)/g, '<a href="$1" target="_blank" rel="noopener" class="underline text-amber-600">$1</a>');
 }

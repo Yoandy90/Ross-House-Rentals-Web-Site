@@ -8,7 +8,7 @@ import {
   Wrench, Calendar, CreditCard, Activity, PieChart, BarChart3,
   Sparkles, Zap, Shield, Bell
 } from 'lucide-react';
-import { useAdminAuth } from './layout';
+import { useAdminAuth } from './auth-context';
 
 interface DashboardStats {
   totalProperties: number;

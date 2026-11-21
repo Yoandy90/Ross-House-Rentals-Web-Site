@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useCallback, useEffect, useState } from 'react';
-import { useAdminAuth } from '../layout';
+import { useAdminAuth } from '../auth-context';
 import {
   ShieldAlert, ShieldCheck, ShieldQuestion, ShieldOff,
   Building2, User, RefreshCw, Save, AlertTriangle, MapPin,

@@ -5,7 +5,7 @@ import {
   MessagesSquare, Search, Send, Loader2, RefreshCw, Trash2,
   Globe, Smartphone, Bot, User, ShieldCheck,
 } from 'lucide-react';
-import { useAdminAuth } from '../layout';
+import { useAdminAuth } from '../auth-context';
 
 interface Conversation {
   id: string;

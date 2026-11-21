@@ -2,7 +2,7 @@
 
 import React, { useState, useEffect, useCallback } from 'react';
 import Link from 'next/link';
-import { useAdminAuth } from '../layout';
+import { useAdminAuth } from '../auth-context';
 import {
   Users, Search, RefreshCw, Mail, Phone, DollarSign, TrendingUp,
   Briefcase, ArrowRight, Calendar, Key,

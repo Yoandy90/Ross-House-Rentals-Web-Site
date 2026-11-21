@@ -6,7 +6,7 @@ import {
   Search, Clock, CornerUpLeft, AlertCircle, CheckCircle2,
   Sparkles, Settings2, ShieldAlert, ArrowUpFromLine,
 } from 'lucide-react';
-import { useAdminAuth } from '../layout';
+import { useAdminAuth } from '../auth-context';
 
 interface EmailItem {
   id: string; folder: string; from_email: string; from_name?: string;
@@ -224,6 +224,8 @@ export default function BuzonPage() {
     setSending(true);
     try {
       const body: any = { to: form.to, subject: form.subject, body_text: form.body };
+      const fromEmail = form.from || defaultSender;
+      if (fromEmail) body.from_email = fromEmail;
       if (form.send_at) body.send_at = new Date(form.send_at).toISOString();
       if (selected) body.reply_to_id = selected.id;
       const res = await fetch('/api/admin/inbox/send', {
@@ -234,7 +236,7 @@ export default function BuzonPage() {
       if (res.ok) {
         notify(true, d.message || 'Enviado');
         setCompose(false);
-        setForm({ to: '', subject: '', body: '', send_at: '' });
+        setForm({ from: defaultSender, to: '', subject: '', body: '', send_at: '' });
         setFolder('sent');
       } else notify(false, d.detail || 'Error al enviar');
     } catch { notify(false, 'Error de red'); }
@@ -437,8 +439,16 @@ export default function BuzonPage() {
 
               <div className="border-t border-white/[0.06] pt-4">
                 {selected.html ? (
-                  <div className="bg-white rounded-xl p-4 text-black text-sm overflow-x-auto"
-                    dangerouslySetInnerHTML={{ __html: selected.html }} />
+                  // Inbound email HTML is untrusted: render it in a sandboxed iframe
+                  // (no scripts, opaque origin) so it can never reach the admin session.
+                  <iframe
+                    title="Contenido del correo"
+                    sandbox="allow-popups allow-popups-to-escape-sandbox"
+                    referrerPolicy="no-referrer"
+                    className="w-full bg-white rounded-xl"
+                    style={{ height: '65vh', border: 0 }}
+                    srcDoc={`<!doctype html><html><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="script-src 'none'; object-src 'none'; form-action 'none'"><base target="_blank"><style>body{font-family:system-ui,sans-serif;font-size:14px;color:#000;margin:16px;word-break:break-word}</style></head><body>${selected.html}</body></html>`}
+                  />
                 ) : (
                   <pre className="text-gray-300 text-sm whitespace-pre-wrap font-sans">{selected.text}</pre>
                 )}

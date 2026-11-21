@@ -9,7 +9,7 @@
  *  - Revoke all "trusted device" tokens (forces full re-verification next login)
  */
 import React, { useEffect, useState } from 'react';
-import { useAdminAuth } from '../../admin/layout';
+import { useAdminAuth } from '../../admin/auth-context';
 import {
   Shield, Mail, MessageSquare, CheckCircle2, AlertTriangle,
   Smartphone, Loader2, LogOut,

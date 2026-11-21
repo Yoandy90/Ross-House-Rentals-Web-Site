@@ -2,7 +2,7 @@
 
 import React, { useCallback, useEffect, useState } from 'react';
 import { usePlaidLink } from 'react-plaid-link';
-import { useAdminAuth } from '../layout';
+import { useAdminAuth } from '../auth-context';
 import {
   Landmark, RefreshCw, Loader2, Link2, Trash2, CheckCircle2,
   CircleDashed, EyeOff, Sparkles, ArrowDownLeft, ArrowUpRight,
@@ -28,7 +28,7 @@ const PAGE_SIZE = 50;
 function ConnectButton({ linkToken, onSuccess }: { linkToken: string; onSuccess: (t: string, name: string) => void }) {
   const { open, ready } = usePlaidLink({
     token: linkToken,
-    onSuccess: (publicToken, metadata: any) => onSuccess(publicToken, metadata?.institution?.name || ''),
+    onSuccess: (publicToken, metadata: any) => onSuccess(publicToken as string, metadata?.institution?.name || ''),
   });
   return (
     <button onClick={() => open()} disabled={!ready}

@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useCallback, useEffect, useState } from 'react';
-import { useAdminAuth } from '../../layout';
+import { useAdminAuth } from '../../auth-context';
 import {
   Sparkles, RefreshCw, TrendingUp, TrendingDown, Minus, Lightbulb,
   AlertTriangle, ChevronRight, Brain, Home, Users, DollarSign,

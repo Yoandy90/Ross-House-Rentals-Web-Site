@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useState, useEffect, useCallback } from 'react';
-import { useAdminAuth } from '../layout';
+import { useAdminAuth } from '../auth-context';
 import {
   Home, Plus, Search, MapPin, DollarSign, Bed, Bath, Square,
   Edit3, Trash2, Eye, RefreshCw, CheckCircle2, Wrench, Clock,
@@ -43,7 +43,7 @@ export default function PropiedadesPage() {
     setViewMode(v);
     try { localStorage.setItem('rhr_props_view', v); } catch { /* noop */ }
   };
-  const [form, setForm] = useState({ name: '', address: '', city: 'Dumas', state: 'TX', zip: '', type: 'house', bedrooms: '3', bathrooms: '2', sqft: '', rent_amount: '', deposit_amount: '', description: '', status: 'available', owner_id: '', section8_accepted: false, section8_pha: '', section8_pha_contact: '', section8_last_inspection: '', section8_next_inspection: '', section8_notes: '' });
+  const [form, setForm] = useState({ name: '', address: '', city: 'Dumas', state: 'TX', zip: '', type: 'house', bedrooms: '3', bathrooms: '2', sqft: '', rent_amount: '', deposit_amount: '', description: '', status: 'available', owner_id: '', section8_accepted: false, section8_pha: '', section8_pha_contact: '', section8_last_inspection: '', section8_next_inspection: '', section8_notes: '', tax_account_id: '', tax_annual_estimate: '' });
 
   // ─── Owners list (for the assign-owner dropdown in form) ───
   const [owners, setOwners] = useState<Array<{ id: string; name: string; email: string }>>([]);
@@ -148,7 +148,7 @@ export default function PropiedadesPage() {
   useEffect(() => { fetchProps(); fetchOwners(); }, [fetchProps, fetchOwners]);
 
   const resetForm = () => {
-    setForm({ name: '', address: '', city: 'Dumas', state: 'TX', zip: '', type: 'house', bedrooms: '3', bathrooms: '2', sqft: '', rent_amount: '', deposit_amount: '', description: '', status: 'available', owner_id: '', section8_accepted: false, section8_pha: '', section8_pha_contact: '', section8_last_inspection: '', section8_next_inspection: '', section8_notes: '' });
+    setForm({ name: '', address: '', city: 'Dumas', state: 'TX', zip: '', type: 'house', bedrooms: '3', bathrooms: '2', sqft: '', rent_amount: '', deposit_amount: '', description: '', status: 'available', owner_id: '', section8_accepted: false, section8_pha: '', section8_pha_contact: '', section8_last_inspection: '', section8_next_inspection: '', section8_notes: '', tax_account_id: '', tax_annual_estimate: '' });
     setEditing(null); setShowForm(false);
   };
 
@@ -888,7 +888,7 @@ export default function PropiedadesPage() {
   );
 }
 
-function Input({ label, value, onChange, placeholder, type = 'text', required }: any) {
+function Input({ label, value, onChange, placeholder, type = 'text', required }: { label: string; value: any; onChange: (v: string) => void; placeholder?: string; type?: string; required?: boolean; disabled?: boolean }) {
   return (
     <div>
       <label className="block text-xs font-bold text-gray-400 mb-1 uppercase tracking-wider">{label}{required && <span className="text-cyan-500"> *</span>}</label>

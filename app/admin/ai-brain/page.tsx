@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useState, useRef, useEffect, useCallback } from 'react';
-import { useAdminAuth } from '../layout';
+import { useAdminAuth } from '../auth-context';
 import {
   Brain, Send, Plus, Trash2, MessageSquare, Loader2, Sparkles,
   Mail, Megaphone, RefreshCw, ChevronRight, Copy, Check, X,

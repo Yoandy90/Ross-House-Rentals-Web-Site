@@ -21,25 +21,7 @@ import {
 // ═══════════════════════════════════════════════════════════════════════════════
 // AUTH CONTEXT
 // ═══════════════════════════════════════════════════════════════════════════════
-interface AdminAuthContextType {
-  user: any;
-  token: string;
-  isLoading: boolean;
-  login: (email: string, password: string) => Promise<{ ok: boolean; error?: string }>;
-  loginWithToken: (token: string, user: any) => void;
-  logout: () => void;
-  headers: () => Record<string, string>;
-}
-
-const AdminAuthContext = createContext<AdminAuthContextType>({
-  user: null, token: '', isLoading: true,
-  login: async () => ({ ok: false }),
-  loginWithToken: () => {},
-  logout: () => {},
-  headers: () => ({}),
-});
-
-export const useAdminAuth = () => useContext(AdminAuthContext);
+import { AdminAuthContext } from './auth-context';
 
 // ═══════════════════════════════════════════════════════════════════════════════
 // NAVIGATION GROUPS
@@ -225,8 +207,9 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
       if (data.token) {
         setToken(data.token);
         setUser(data.user);
-        Cookies.set('rhr_admin_token', data.token, { expires: 7 });
-        Cookies.set('rhr_admin_user', JSON.stringify(data.user), { expires: 7 });
+        const opts = { expires: 7, secure: window.location.protocol === 'https:', sameSite: 'strict' as const };
+        Cookies.set('rhr_admin_token', data.token, opts);
+        Cookies.set('rhr_admin_user', JSON.stringify(data.user), opts);
         return { ok: true };
       }
       return { ok: false, error: data.detail || data.error || 'Login fallido' };
@@ -246,7 +229,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
   const loginWithToken = (newToken: string, newUser: any) => {
     setToken(newToken);
     setUser(newUser);
-    const opts = { expires: 7, secure: true, sameSite: 'strict' as const };
+    const opts = { expires: 7, secure: window.location.protocol === 'https:', sameSite: 'strict' as const };
     Cookies.set('rhr_admin_token', newToken, opts);
     Cookies.set('rhr_admin_user', JSON.stringify(newUser), opts);
   };

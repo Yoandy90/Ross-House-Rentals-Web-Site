@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useState } from 'react';
-import { useAdminAuth } from '../../../admin/layout';
+import { useAdminAuth } from '../../../admin/auth-context';
 
 export default function DispatchModal({ provider, onClose, onSent }: { provider: any; onClose: () => void; onSent: () => void }) {
   const { headers } = useAdminAuth();

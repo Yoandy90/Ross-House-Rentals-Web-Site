@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useEffect, useState, useCallback } from 'react';
-import { useAdminAuth } from '../layout';
+import { useAdminAuth } from '../auth-context';
 import {
   Heart, Search, Filter, Download, Settings as SettingsIcon, Mail, Phone, MessageSquare,
   Users, DollarSign, Calendar, Home, Briefcase, MapPin, Bell, Send, Sparkles,

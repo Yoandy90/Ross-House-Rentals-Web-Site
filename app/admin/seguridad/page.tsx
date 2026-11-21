@@ -2,7 +2,7 @@
 
 import { useState, useEffect, useCallback } from 'react';
 import AdminTwoFactorSettings from '../../components/admin/AdminTwoFactorSettings';
-import { useAdminAuth } from '../layout';
+import { useAdminAuth } from '../auth-context';
 import { ShieldCheck, CreditCard } from 'lucide-react';
 
 function Stripe3DSToggle() {

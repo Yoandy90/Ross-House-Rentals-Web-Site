@@ -2,7 +2,7 @@
 
 import React, { useState, useEffect, useCallback, useRef } from 'react';
 import dynamic from 'next/dynamic';
-import { useAdminAuth } from '../layout';
+import { useAdminAuth } from '../auth-context';
 import {
   FileText, Plus, Search, Calendar, DollarSign, Home, Users,
   Edit3, Trash2, CheckCircle2, Clock, AlertTriangle, X, Save,
@@ -602,7 +602,7 @@ export default function ContratosPage() {
                   Limpiar
                 </button>
                 <button
-                  onClick={submitOfficeSignature}
+                  onClick={() => submitOfficeSignature()}
                   disabled={signing || !signerName.trim()}
                   className="flex-1 flex items-center justify-center gap-2 py-2.5 px-4 bg-emerald-600 text-white rounded-xl hover:bg-emerald-500 text-sm font-semibold transition disabled:opacity-50 disabled:cursor-not-allowed"
                 >

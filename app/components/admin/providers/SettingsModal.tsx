@@ -2,7 +2,7 @@
 
 import React, { useEffect, useState } from 'react';
 import { Loader2, Settings as SettingsIcon, X } from 'lucide-react';
-import { useAdminAuth } from '../../../admin/layout';
+import { useAdminAuth } from '../../../admin/auth-context';
 import { Toggle } from './ui';
 
 export default function SettingsModal({ onClose }: { onClose: () => void }) {

@@ -2,7 +2,7 @@
 
 import React, { useState } from 'react';
 import { Star } from 'lucide-react';
-import { useAdminAuth } from '../../../admin/layout';
+import { useAdminAuth } from '../../../admin/auth-context';
 
 export default function RateModal({ provider, onClose, onSent }: { provider: any; onClose: () => void; onSent: () => void }) {
   const { headers } = useAdminAuth();

@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useState, useEffect, useCallback, useRef } from 'react';
-import { useAdminAuth } from '../layout';
+import { useAdminAuth } from '../auth-context';
 import ProcesadoresPago from './ProcesadoresPago';
 import ApiKeys from './ApiKeys';
 import {
