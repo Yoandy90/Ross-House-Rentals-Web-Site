@@ -5,8 +5,6 @@ const BACKEND_URL = process.env.BACKEND_URL || 'https://ross-house-backend-produ
 const nextConfig = {
   reactStrictMode: true,
   
-  // Performance: Enable SWC minification
-  swcMinify: true,
   
   // Build optimizations
   typescript: {
