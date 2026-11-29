@@ -137,7 +137,7 @@ export default function HomeScreen() {
     { icon: 'trending-up-outline' as const, label: t('home.credit_builder', 'Credit Builder'), color: '#10B981', route: '/credit-builder' },
     { icon: 'chatbubbles-outline' as const, label: t('home.ai_support', 'AI Support 24/7'), color: '#8B5CF6', route: '/chat' },
     { icon: 'construct-outline' as const, label: t('home.report_issue'), color: C.warning, route: '/maintenance' },
-    { icon: 'clipboard-outline' as const, label: 'Inspecciones', color: '#ec4899', route: '/tenant-inspections' },
+    // 'Inspecciones' hidden until the backend serves /tenant/inspections (remote signing).
     { icon: 'create-outline' as const, label: 'Mis Contratos', color: C.navyBlue, route: '/contracts' },
     { icon: 'call-outline' as const, label: t('home.contact_us'), color: C.success, route: '/emergency' },
   ];

@@ -18,6 +18,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { LinearGradient } from 'expo-linear-gradient';
 import { useAuth, UserRole } from '../../src/contexts/AuthContext';
 import { Spacing, FontSizes, BorderRadius, Shadows, useColors } from '../../src/constants/theme';
+import { useFeature } from '../../src/utils/features';
 
 type RoleOption = {
   key: UserRole;
@@ -33,6 +34,9 @@ const ROLES: RoleOption[] = [
 ];
 
 export default function RegisterScreen() {
+  // Owner (landlord) sign-up only appears once property management is switched on.
+  const propertyManagementOn = useFeature('property_management');
+  const roles = ROLES.filter(r => r.key !== 'landlord' || propertyManagementOn);
   const C = useColors();
   const styles = React.useMemo(() => createStyles(C), [C]);
   const { t } = useTranslation();
@@ -78,7 +82,7 @@ export default function RegisterScreen() {
     }
   };
 
-  const activeRole = ROLES.find(r => r.key === role) || ROLES[0];
+  const activeRole = roles.find(r => r.key === role) || roles[0];
 
   return (
     <View style={styles.root}>
@@ -128,7 +132,7 @@ export default function RegisterScreen() {
           {/* Role Selection */}
           <Text style={styles.sectionLabel}>{t('auth.select_role')}</Text>
           <View style={styles.rolesRow}>
-            {ROLES.map((r) => {
+            {roles.map((r) => {
               const isActive = role === r.key;
               return (
                 <TouchableOpacity

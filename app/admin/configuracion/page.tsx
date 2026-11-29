@@ -4,10 +4,12 @@ import React, { useState, useEffect, useCallback, useRef } from 'react';
 import { useAdminAuth } from '../auth-context';
 import ProcesadoresPago from './ProcesadoresPago';
 import ApiKeys from './ApiKeys';
+import Modulos from './Modulos';
+import CriteriosSeleccion from './CriteriosSeleccion';
 import {
   Settings, Save, Building2, DollarSign, CreditCard, Mail,
   FileText, Eye, EyeOff, CheckCircle2, AlertTriangle, RefreshCw,
-  Shield, Percent, Bell, Key, Globe, Phone, MapPin, Hash, Scale, Languages, Pen, Trash2
+  Shield, Percent, Bell, Key, Globe, Phone, MapPin, Hash, Scale, Languages, Pen, Trash2, Lock
 } from 'lucide-react';
 
 export default function ConfiguracionPage() {
@@ -263,6 +265,8 @@ export default function ConfiguracionPage() {
     { key: 'contratos', label: 'Contratos', icon: FileText, color: 'emerald' },
     { key: 'notificaciones', label: 'Notificaciones', icon: Bell, color: 'rose' },
     { key: 'legal', label: 'Legal', icon: Scale, color: 'cyan' },
+    { key: 'criterios', label: 'Criterios de selección', icon: FileText, color: 'emerald' },
+    { key: 'modulos', label: 'Módulos', icon: Lock, color: 'amber' },
   ];
 
   if (loading) return (
@@ -565,6 +569,16 @@ export default function ConfiguracionPage() {
       {/* ═══════════ Tab: API Keys ═══════════ */}
       {activeTab === 'apikeys' && (
         <ApiKeys headers={headers} />
+      )}
+
+      {/* ═══════════ Tab: Módulos (licensed features on/off) ═══════════ */}
+      {activeTab === 'modulos' && (
+        <Modulos headers={headers} />
+      )}
+
+      {/* ═══════════ Tab: Criterios de selección (Tex. Prop. Code 92.3515) ═══════════ */}
+      {activeTab === 'criterios' && (
+        <CriteriosSeleccion headers={headers} />
       )}
 
       {activeTab === 'pagos' && (

@@ -9,6 +9,7 @@ import {
   ChevronLeft, ChevronRight, ChevronsLeft, ChevronsRight,
 } from 'lucide-react';
 import ScreeningPanel, { ScreeningBadge, type Screening } from '../../components/admin/ScreeningPanel';
+import AdverseActionPanel, { type AdverseAction } from '../../components/admin/AdverseActionPanel';
 
 const STATUS_CONFIG: Record<string, { label: string; color: string; bg: string; border: string; icon: any }> = {
   new:       { label: 'Nueva',      color: 'text-blue-400',    bg: 'bg-blue-500/10',    border: 'border-blue-500/20',    icon: AlertCircle },
@@ -34,6 +35,8 @@ type Application = {
   updated_at: string;
   reviewed_by?: string;
   screening?: Screening | null;
+  adverse_action?: AdverseAction | null;
+  criteria_acknowledgment?: { version: string; signed_name: string; acknowledged_at: string } | null;
 };
 
 export default function AplicacionesPage() {
@@ -103,7 +106,10 @@ export default function AplicacionesPage() {
         await fetchApps();
       } else {
         const err = await res.json().catch(() => ({}));
-        setToast({ msg: `Error: ${err.detail || 'No se pudo actualizar'}`, ok: false });
+        const msg = err.detail === 'adverse_action_notice_required'
+          ? 'Primero envía el aviso de acción adversa (FCRA) desde la ficha de la solicitud.'
+          : `Error: ${err.detail || 'No se pudo actualizar'}`;
+        setToast({ msg, ok: false });
       }
     } catch (e) {
       console.error(e);
@@ -313,6 +319,25 @@ export default function AplicacionesPage() {
                       onChanged={fetchApps}
                       notify={(msg, ok) => setToast({ msg, ok })}
                     />
+
+                    {/* FCRA adverse action notice (needed before rejecting a screened applicant) */}
+                    {app.screening && (
+                      <AdverseActionPanel
+                        appId={app.id}
+                        provider={app.screening.provider}
+                        sent={app.adverse_action || null}
+                        headers={headers}
+                        onSent={fetchApps}
+                        notify={(msg, ok) => setToast({ msg, ok })}
+                      />
+                    )}
+
+                    {app.criteria_acknowledgment && (
+                      <p className="text-[11px] text-gray-500">
+                        Criterios de selección aceptados por {app.criteria_acknowledgment.signed_name} el{' '}
+                        {new Date(app.criteria_acknowledgment.acknowledged_at).toLocaleString('es-ES')} (versión {app.criteria_acknowledgment.version}).
+                      </p>
+                    )}
 
                     {/* Admin notes */}
                     <div>

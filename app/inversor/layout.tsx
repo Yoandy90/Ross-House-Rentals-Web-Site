@@ -6,8 +6,15 @@ import Link from 'next/link';
 import { LayoutDashboard, Briefcase, TrendingUp, FileText, LogOut, Building2 } from 'lucide-react';
 
 import { Ctx, type InvestorCtx } from './auth-context';
+import FeatureGate from '../components/FeatureGate';
 
+// The investor portal stays closed until it is switched on in
+// Admin → Configuración → Módulos.
 export default function InvestorLayout({ children }: { children: React.ReactNode }) {
+  return <FeatureGate feature="investor_portal"><InvestorShell>{children}</InvestorShell></FeatureGate>;
+}
+
+function InvestorShell({ children }: { children: React.ReactNode }) {
   const router = useRouter();
   const pathname = usePathname();
   const isLogin = pathname === '/inversor' || pathname === '/inversor/login';
