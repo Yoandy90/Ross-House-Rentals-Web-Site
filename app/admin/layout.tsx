@@ -131,6 +131,8 @@ const COLOR_MAP: Record<string, { bg: string; text: string; border: string; glow
 // ═══════════════════════════════════════════════════════════════════════════════
 // MAIN LAYOUT
 // ═══════════════════════════════════════════════════════════════════════════════
+const SESSION_FLAG = 'cookie-session';
+
 export default function AdminLayout({ children }: { children: React.ReactNode }) {
   const [user, setUser] = useState<any>(null);
   const [token, setToken] = useState('');
@@ -186,55 +188,45 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
     });
   };
 
+  // The admin session lives in an httpOnly cookie (set by the API at login),
+  // so JavaScript never sees the token. `token` only flags "signed in" for the
+  // pages that wait for it before loading data.
   useEffect(() => {
-    const saved = Cookies.get('rhr_admin_token');
-    const savedUser = Cookies.get('rhr_admin_user');
-    if (saved && savedUser) {
-      try { setUser(JSON.parse(savedUser)); setToken(saved); }
-      catch { Cookies.remove('rhr_admin_token'); Cookies.remove('rhr_admin_user'); }
-    }
-    setIsLoading(false);
-  }, []);
-
-  const login = async (email: string, password: string) => {
-    try {
-      const res = await fetch('/api/public/marketplace-login', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ email, password }),
-      });
-      const data = await res.json();
-      if (data.token) {
-        setToken(data.token);
-        setUser(data.user);
-        const opts = { expires: 7, secure: window.location.protocol === 'https:', sameSite: 'strict' as const };
-        Cookies.set('rhr_admin_token', data.token, opts);
-        Cookies.set('rhr_admin_user', JSON.stringify(data.user), opts);
-        return { ok: true };
-      }
-      return { ok: false, error: data.detail || data.error || 'Login fallido' };
-    } catch (e: any) {
-      return { ok: false, error: 'Error de conexión' };
-    }
-  };
-
-  const logout = () => {
+    // Tokens stored by older versions in a JS-readable cookie: remove them.
     Cookies.remove('rhr_admin_token');
     Cookies.remove('rhr_admin_user');
-    setToken('');
-    setUser(null);
-    router.push('/admin');
+    let alive = true;
+    fetch('/api/admin/auth/session', { headers: { 'X-Requested-With': 'rhr-admin' } })
+      .then(r => (r.ok ? r.json() : null))
+      .then(d => {
+        if (!alive) return;
+        if (d?.user) { setUser(d.user); setToken(SESSION_FLAG); }
+      })
+      .catch(() => { /* not signed in */ })
+      .finally(() => { if (alive) setIsLoading(false); });
+    return () => { alive = false; };
+  }, []);
+
+  const login = async (_email: string, _password: string) => (
+    { ok: false, error: 'Usa el inicio de sesión con verificación en dos pasos.' }
+  );
+
+  const logout = () => {
+    fetch('/api/auth/logout', { method: 'POST', headers: { 'X-Requested-With': 'rhr-admin' } })
+      .catch(() => { /* cookie expires on its own */ })
+      .finally(() => {
+        setToken('');
+        setUser(null);
+        router.push('/admin');
+      });
   };
 
-  const loginWithToken = (newToken: string, newUser: any) => {
-    setToken(newToken);
+  const loginWithToken = (_token: string | null, newUser: any) => {
     setUser(newUser);
-    const opts = { expires: 7, secure: window.location.protocol === 'https:', sameSite: 'strict' as const };
-    Cookies.set('rhr_admin_token', newToken, opts);
-    Cookies.set('rhr_admin_user', JSON.stringify(newUser), opts);
+    setToken(SESSION_FLAG);
   };
 
-  const headers = () => ({ Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' });
+  const headers = () => ({ 'X-Requested-With': 'rhr-admin', 'Content-Type': 'application/json' });
 
   // Pending-counts summary for the bell + sidebar badges (refresh every 60s)
   useEffect(() => {
@@ -242,7 +234,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
     let alive = true;
     const load = async () => {
       try {
-        const res = await fetch('/api/admin/nav-summary', { headers: { Authorization: `Bearer ${token}` } });
+        const res = await fetch('/api/admin/nav-summary', { headers: { 'X-Requested-With': 'rhr-admin' } });
         if (res.ok && alive) setSummary(await res.json());
       } catch { /* noop */ }
     };
@@ -268,7 +260,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
   if (!isLoading && !token) {
     return (
       <AdminAuthContext.Provider value={{ user, token, isLoading, login, loginWithToken, logout, headers }}>
-        <AdminLoginScreen onSuccess={loginWithToken} />
+        <AdminLoginScreen onSuccess={(u) => loginWithToken(null, u)} />
       </AdminAuthContext.Provider>
     );
   }

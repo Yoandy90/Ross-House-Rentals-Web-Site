@@ -56,7 +56,7 @@ export default function PmWaitlistAdminPage() {
   const [statusFilter, setStatusFilter] = useState<string>('all');
   const [busyId, setBusyId] = useState<string | null>(null);
 
-  const authHdr = useMemo(() => ({ Authorization: `Bearer ${token}` }), [token]);
+  const authHdr = useMemo(() => ({ 'X-Requested-With': 'rhr-admin' }), [token]);
 
   const load = useCallback(async () => {
     if (!token) return;

@@ -185,7 +185,7 @@ function SendModal({ type, lang, campaign, token, onClose }: {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
-          Authorization: `Bearer ${token}`,
+          'X-Requested-With': 'rhr-admin',
         },
         body: JSON.stringify({
           channel: type,

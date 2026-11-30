@@ -67,7 +67,7 @@ export default function TopMoversWidget({ range, token }: Props) {
     setLoading(true);
     try {
       const res = await fetch(`/api/admin/analytics/top-movers?range=${encodeURIComponent(range)}`, {
-        headers: { Authorization: `Bearer ${token}` },
+        headers: { 'X-Requested-With': 'rhr-admin' },
       });
       if (res.ok) setData(await res.json());
     } catch { /* noop */ }

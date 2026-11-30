@@ -88,7 +88,7 @@ export default function TikTokPage() {
   const [disableStitch, setDisableStitch] = useState(false);
   const [consent, setConsent] = useState(false);
 
-  const authHdr = useMemo(() => ({ Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' }), [token]);
+  const authHdr = useMemo(() => ({ 'X-Requested-With': 'rhr-admin', 'Content-Type': 'application/json' }), [token]);
   const showToast = (msg: string, type: 'ok' | 'err' = 'ok') => {
     setToast({ msg, type });
     setTimeout(() => setToast(null), 4500);
@@ -162,7 +162,7 @@ export default function TikTokPage() {
         fd.append('disable_stitch', String(disableStitch));
         fd.append('mode', mode);
         r = await fetch(`${API_BASE}/api/admin/marketing/tiktok/publish-file`, {
-          method: 'POST', headers: { Authorization: `Bearer ${token}` }, body: fd,
+          method: 'POST', headers: { 'X-Requested-With': 'rhr-admin' }, body: fd,
         });
       } else {
         r = await fetch('/api/admin/marketing/tiktok/publish', {

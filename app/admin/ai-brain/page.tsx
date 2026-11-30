@@ -107,7 +107,7 @@ export default function AIBrainPage() {
   const messagesEndRef = useRef<HTMLDivElement>(null);
 
   const authHeaders = useCallback((): HeadersInit => ({
-    Authorization: `Bearer ${token}`, 'Content-Type': 'application/json',
+    'X-Requested-With': 'rhr-admin', 'Content-Type': 'application/json',
   }), [token]);
 
   // Load pending actions queue (Phase 2 — AI Write permissions)

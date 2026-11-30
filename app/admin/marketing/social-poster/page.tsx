@@ -65,7 +65,7 @@ export default function SocialPosterPage() {
   const [toast, setToast] = useState<{ msg: string; type: 'ok' | 'err' } | null>(null);
   const [copiedIdx, setCopiedIdx] = useState<number | null>(null);
 
-  const authHdr = useMemo(() => ({ Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' }), [token]);
+  const authHdr = useMemo(() => ({ 'X-Requested-With': 'rhr-admin', 'Content-Type': 'application/json' }), [token]);
 
   const load = useCallback(async () => {
     if (!token) return;

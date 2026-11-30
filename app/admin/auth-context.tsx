@@ -8,7 +8,7 @@ export interface AdminAuthContextType {
   token: string;
   isLoading: boolean;
   login: (email: string, password: string) => Promise<{ ok: boolean; error?: string }>;
-  loginWithToken: (token: string, user: any) => void;
+  loginWithToken: (token: string | null, user: any) => void;
   logout: () => void;
   headers: () => Record<string, string>;
 }

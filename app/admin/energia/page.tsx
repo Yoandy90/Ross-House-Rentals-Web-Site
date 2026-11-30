@@ -38,7 +38,7 @@ function monthLabel(ym: string) {
 export default function EnergiaPage() {
   const { token } = useAdminAuth();
   const headers = useCallback(
-    () => ({ Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' }),
+    () => ({ 'X-Requested-With': 'rhr-admin', 'Content-Type': 'application/json' }),
     [token]
   );
 

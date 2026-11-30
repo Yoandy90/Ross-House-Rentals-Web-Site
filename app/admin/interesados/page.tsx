@@ -77,7 +77,7 @@ export default function InteresadosPage() {
   const [showSettings, setShowSettings] = useState(false);
 
   const headers = useCallback(() => ({
-    Authorization: `Bearer ${token}`,
+    'X-Requested-With': 'rhr-admin',
     'Content-Type': 'application/json',
   }), [token]);
 
@@ -384,7 +384,7 @@ function LeadDetail({ lead, onClose, onUpdate, onDelete }: { lead: Lead; onClose
   const save = async () => {
     await fetch(`/api/admin/tenant-leads/${lead._id}`, {
       method: 'PATCH',
-      headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
+      headers: { 'Content-Type': 'application/json', 'X-Requested-With': 'rhr-admin' },
       body: JSON.stringify({ admin_notes: notes, status }),
     });
     onUpdate();
@@ -505,7 +505,7 @@ function NotifyModal({ lead, onClose, onSent }: { lead: Lead; onClose: () => voi
     try {
       const res = await fetch(`/api/admin/tenant-leads/${lead._id}/notify`, {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
+        headers: { 'Content-Type': 'application/json', 'X-Requested-With': 'rhr-admin' },
         body: JSON.stringify({ subject: subject || 'Ross House Rentals', body, email, sms }),
       });
       const data = await res.json();
@@ -548,7 +548,7 @@ function SettingsModal({ onClose }: { onClose: () => void }) {
 
   useEffect(() => {
     if (!token) return;
-    fetch('/api/admin/lead-settings', { headers: { Authorization: `Bearer ${token}` } })
+    fetch('/api/admin/lead-settings', { headers: { 'X-Requested-With': 'rhr-admin' } })
       .then(r => r.json()).then(d => setSettings(d.settings));
   }, [token]);
 
@@ -557,7 +557,7 @@ function SettingsModal({ onClose }: { onClose: () => void }) {
     try {
       await fetch('/api/admin/lead-settings', {
         method: 'PUT',
-        headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
+        headers: { 'Content-Type': 'application/json', 'X-Requested-With': 'rhr-admin' },
         body: JSON.stringify(settings),
       });
       alert('Configuración guardada');
@@ -675,7 +675,7 @@ function ScoreSection({ lead, onUpdate }: { lead: Lead; onUpdate: () => void }) 
     setRescoring(true);
     try {
       const res = await fetch(`/api/admin/tenant-leads/${lead._id}/score`, {
-        method: 'POST', headers: { Authorization: `Bearer ${token}` },
+        method: 'POST', headers: { 'X-Requested-With': 'rhr-admin' },
       });
       if (!res.ok) throw new Error(await res.text());
       onUpdate();

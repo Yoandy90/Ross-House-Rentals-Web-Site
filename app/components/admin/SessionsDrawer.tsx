@@ -71,7 +71,7 @@ export default function SessionsDrawer({
     (async () => {
       try {
         const r = await fetch(`/api/admin/analytics/sessions/${sessionId}`, {
-          headers: { Authorization: `Bearer ${token}` },
+          headers: { 'X-Requested-With': 'rhr-admin' },
         });
         if (r.ok) setData(await r.json());
       } catch (e) {
