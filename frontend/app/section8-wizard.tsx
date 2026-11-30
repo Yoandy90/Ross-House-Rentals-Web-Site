@@ -97,7 +97,7 @@ export default function Section8WizardScreen() {
 
   if (loadingExisting) {
     return (
-      <View style={[styles.center, { flex: 1, backgroundColor: '#0a1020' }]}>
+      <View style={[styles.center, { flex: 1, backgroundColor: C.background }]}>
         <ActivityIndicator size="large" color={C.warmGold || '#F59E0B'} />
       </View>
     );
@@ -345,7 +345,7 @@ export default function Section8WizardScreen() {
 }
 
 const createStyles = (C: any) => StyleSheet.create({
-  container: { flex: 1, backgroundColor: '#0a1020' },
+  container: { flex: 1, backgroundColor: C.background },
   center: { alignItems: 'center', justifyContent: 'center' },
   header: {
     flexDirection: 'row', alignItems: 'center',
@@ -401,7 +401,7 @@ const createStyles = (C: any) => StyleSheet.create({
     flexDirection: 'row', gap: 10,
     paddingHorizontal: 20, paddingVertical: 14,
     borderTopWidth: 1, borderTopColor: C.glassBorder,
-    backgroundColor: '#0a1020',
+    backgroundColor: C.background,
   },
   footerBtn: {
     flex: 1, paddingVertical: 14, borderRadius: 12,

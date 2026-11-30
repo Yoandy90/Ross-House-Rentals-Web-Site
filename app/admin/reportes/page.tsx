@@ -1,14 +1,15 @@
 'use client';
 
 import React, { useState, useEffect, useCallback } from 'react';
-import { useAdminAuth } from '../layout';
+import { useAdminAuth } from '../auth-context';
 import {
   FileBarChart, Download, FileText, Users, Home, DollarSign,
   CreditCard, Calendar, Wrench, Filter, Printer, Table2,
   Sparkles, TrendingUp, FileSpreadsheet, ChevronRight,
 } from 'lucide-react';
 
-const API_BASE = process.env.NEXT_PUBLIC_RHR_API_URL || 'https://ross-house-backend-production.up.railway.app';
+// Same-origin /api (proxied to the backend) so the httpOnly admin cookie is sent.
+const API_BASE = '';
 
 const fmt = (n: number) => new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD', minimumFractionDigits: 0 }).format(n);
 const fmtMoney2 = (n: number) => new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' }).format(n);

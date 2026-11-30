@@ -202,7 +202,11 @@
     "status_closed": "Closed",
     "urgent": "Urgent",
     "no_requests": "No requests",
-    "no_requests_desc": "You have no maintenance requests. Your home is in great shape!"
+    "no_requests_desc": "You have no maintenance requests. Your home is in great shape!",
+    "status_pending": "Pending",
+    "status_assigned": "Assigned",
+    "status_scheduled": "Scheduled",
+    "status_cancelled": "Cancelled"
   },
   "documents": {
     "title": "My Documents",

@@ -2,7 +2,7 @@
 
 import React, { useState, useEffect, useCallback } from 'react';
 import Link from 'next/link';
-import { useAdminAuth } from '../layout';
+import { useAdminAuth } from '../auth-context';
 import {
   Store, Search, CheckCircle2, XCircle, Clock, Eye, X,
   MapPin, User, Phone, Mail, Calendar, Home, DollarSign,
@@ -737,7 +737,7 @@ export default function MarketplacePage() {
   );
 }
 
-function CrudField({ label, value, onChange, placeholder, type }: any) {
+function CrudField({ label, value, onChange, placeholder, type }: { label: string; value: any; onChange: (v: string) => void; placeholder?: string; type?: string; required?: boolean; disabled?: boolean }) {
   return (
     <div>
       <label className="block text-[11px] font-bold text-gray-400 mb-1">{label}</label>

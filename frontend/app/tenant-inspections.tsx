@@ -243,10 +243,10 @@ export default function TenantInspectionsScreen() {
 }
 
 const createStyles = (C: any) => StyleSheet.create({
-  root: { flex: 1, backgroundColor: '#0a0e15' },
+  root: { flex: 1, backgroundColor: C.background },
   bgGradient: { ...StyleSheet.absoluteFillObject },
   container: { flex: 1 },
-  loadingContainer: { flex: 1, justifyContent: 'center', alignItems: 'center', backgroundColor: '#0a0e15' },
+  loadingContainer: { flex: 1, justifyContent: 'center', alignItems: 'center', backgroundColor: C.background },
   
   header: {
     flexDirection: 'row',

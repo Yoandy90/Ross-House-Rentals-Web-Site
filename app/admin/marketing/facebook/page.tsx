@@ -6,7 +6,7 @@ import {
   MessageCircle, Sparkles, Bot, Settings2, CheckCircle2, ExternalLink,
   ThumbsUp, Share2, Unplug, Copy,
 } from 'lucide-react';
-import { useAdminAuth } from '../../layout';
+import { useAdminAuth } from '../../auth-context';
 
 interface FbPost {
   id: string; message: string; created_time?: string; picture?: string;

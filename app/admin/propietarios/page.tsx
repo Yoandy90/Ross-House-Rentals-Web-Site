@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useState, useEffect, useCallback } from 'react';
-import { useAdminAuth } from '../layout';
+import { useAdminAuth } from '../auth-context';
 import {
   UserCog, Search, Plus, Home, DollarSign, CreditCard,
   Phone, Mail, Building2, ChevronDown, ChevronUp,
@@ -440,7 +440,7 @@ function ActivityList({ icon, title, items, accent }: { icon: React.ReactNode; t
   );
 }
 
-function FormField({ label, value, onChange, placeholder, type, disabled }: any) {
+function FormField({ label, value, onChange, placeholder, type, disabled }: { label: string; value: any; onChange: (v: string) => void; placeholder?: string; type?: string; required?: boolean; disabled?: boolean }) {
   return (
     <div>
       <label className="block text-[11px] font-bold text-gray-400 mb-1">{label}</label>

@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
-import { useAdminAuth } from '../../layout';
+import { useAdminAuth } from '../../auth-context';
 import {
   Share2, Sparkles, Plus, ExternalLink, Copy, Check, Trash2, Edit, Save,
   Loader2, RefreshCw, Users, TrendingUp, MessageSquare, Clock,
@@ -65,7 +65,7 @@ export default function SocialPosterPage() {
   const [toast, setToast] = useState<{ msg: string; type: 'ok' | 'err' } | null>(null);
   const [copiedIdx, setCopiedIdx] = useState<number | null>(null);
 
-  const authHdr = useMemo(() => ({ Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' }), [token]);
+  const authHdr = useMemo(() => ({ 'X-Requested-With': 'rhr-admin', 'Content-Type': 'application/json' }), [token]);
 
   const load = useCallback(async () => {
     if (!token) return;

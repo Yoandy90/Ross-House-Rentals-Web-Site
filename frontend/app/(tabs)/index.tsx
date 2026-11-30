@@ -30,6 +30,8 @@ interface DashboardData {
   next_payment: any;
   payments: any[];
   property: any;
+  success?: boolean;
+  admin_stats?: any;
 }
 
 export default function HomeScreen() {
@@ -93,7 +95,7 @@ export default function HomeScreen() {
         // Admins get the rental dashboard stats
         try {
           const result = await apiCall('/admin/rental-dashboard');
-          if (result) setData({ success: true, admin_stats: result });
+          if (result) setData({ success: true, admin_stats: result } as DashboardData);
         } catch {}
       } else if (role === 'tenant') {
         const result = await apiCall('/tenant/dashboard');

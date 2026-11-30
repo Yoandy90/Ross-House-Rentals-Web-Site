@@ -10,6 +10,8 @@ import {
   Phone, Mail, Calendar, Send, Loader2, Check, Home as HomeIcon, Tag, Sparkles,
 } from 'lucide-react'
 import { useLanguage } from '../../i18n/LanguageContext'
+import { jsonLdString } from '../../lib/safeHtml'
+import SelectionCriteriaAck, { type CriteriaAck } from '../../components/SelectionCriteriaAck'
 import Navbar from '../../components/Navbar'
 import Footer from '../../sections/Footer'
 import PropertyCard, { PropertyListItem } from '../../components/PropertyCard'
@@ -55,6 +57,7 @@ export default function PropertyDetailPage() {
 
   // Apply form state
   const [form, setForm] = useState({ name: '', email: '', phone: '', employment: '', monthly_income: '', message: '' })
+  const [criteriaAck, setCriteriaAck] = useState<CriteriaAck | null>(null)
   const [submitting, setSubmitting] = useState(false)
   const [submitted, setSubmitted] = useState(false)
   const [submitError, setSubmitError] = useState<string | null>(null)
@@ -117,7 +120,7 @@ export default function PropertyDetailPage() {
 
   const submitApply = async (e: React.FormEvent) => {
     e.preventDefault()
-    if (submitting) return
+    if (submitting || !criteriaAck) return
     setSubmitting(true)
     setSubmitError(null)
     try {
@@ -126,6 +129,7 @@ export default function PropertyDetailPage() {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           ...form,
+          criteria_acknowledgment: criteriaAck,
           property_interest: property ? `${property.address}, ${property.city}, ${property.state}` : '',
         }),
       })
@@ -213,7 +217,7 @@ export default function PropertyDetailPage() {
 
   return (
     <>
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLdString(jsonLd) }} />
       <Navbar />
       <main className="bg-gray-50 min-h-screen">
         {/* Breadcrumb */}
@@ -506,13 +510,15 @@ export default function PropertyDetailPage() {
                         className="w-full px-4 py-3 rounded-xl border border-gray-200 focus:outline-none focus:ring-2 focus:ring-primary focus:border-primary text-sm resize-none"
                       />
 
+                      <SelectionCriteriaAck value={criteriaAck} onChange={setCriteriaAck} />
+
                       {submitError && (
                         <div className="text-red-600 text-sm bg-red-50 border border-red-200 rounded-lg p-2">{submitError}</div>
                       )}
 
                       <button
                         type="submit"
-                        disabled={submitting || (!form.email && !form.phone) || !form.name}
+                        disabled={submitting || (!form.email && !form.phone) || !form.name || !criteriaAck}
                         className="w-full bg-primary hover:bg-primary-dark disabled:bg-gray-300 disabled:cursor-not-allowed text-white py-3 rounded-xl font-semibold transition flex items-center justify-center gap-2"
                       >
                         {submitting ? (

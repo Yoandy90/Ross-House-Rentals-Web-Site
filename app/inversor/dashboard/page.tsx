@@ -2,7 +2,7 @@
 
 import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
-import { useInvestorAuth } from '../layout';
+import { useInvestorAuth } from '../auth-context';
 import {
   DollarSign, TrendingUp, Briefcase, Target, Activity, Calendar,
   ArrowRight, CheckCircle2, Clock, ChevronRight, Building2,

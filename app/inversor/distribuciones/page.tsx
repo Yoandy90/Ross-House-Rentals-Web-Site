@@ -2,7 +2,7 @@
 
 import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
-import { useInvestorAuth } from '../layout';
+import { useInvestorAuth } from '../auth-context';
 import { TrendingUp, ArrowLeft, CheckCircle2, Clock } from 'lucide-react';
 
 const fmtMoney = (n: number) => new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD', maximumFractionDigits: 0 }).format(n || 0);

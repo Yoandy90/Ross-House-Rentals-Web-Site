@@ -87,7 +87,7 @@ export default function AnalyticsInsightsHero({ range, token }: Props) {
     try {
       const res = await fetch(
         `/api/admin/analytics/ai-insights?range=${encodeURIComponent(range)}${refresh ? '&refresh=1' : ''}`,
-        { headers: { Authorization: `Bearer ${token}` } },
+        { headers: { 'X-Requested-With': 'rhr-admin' } },
       );
       if (!res.ok) throw new Error(`${res.status}`);
       const json = await res.json();

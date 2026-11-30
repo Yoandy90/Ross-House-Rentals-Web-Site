@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useState, useRef, useEffect, useCallback } from 'react';
-import { useAdminAuth } from '../layout';
+import { useAdminAuth } from '../auth-context';
 import {
   Brain, Send, Plus, Trash2, MessageSquare, Loader2, Sparkles,
   Mail, Megaphone, RefreshCw, ChevronRight, Copy, Check, X,
@@ -107,7 +107,7 @@ export default function AIBrainPage() {
   const messagesEndRef = useRef<HTMLDivElement>(null);
 
   const authHeaders = useCallback((): HeadersInit => ({
-    Authorization: `Bearer ${token}`, 'Content-Type': 'application/json',
+    'X-Requested-With': 'rhr-admin', 'Content-Type': 'application/json',
   }), [token]);
 
   // Load pending actions queue (Phase 2 — AI Write permissions)

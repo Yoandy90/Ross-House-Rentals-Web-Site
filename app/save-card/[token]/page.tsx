@@ -8,7 +8,7 @@ import { ShieldCheck, Lock, CheckCircle2, AlertCircle, CreditCard } from 'lucide
 
 type LinkInfo = { customer_name?: string; customer_email?: string };
 
-function CardForm({ token, onDone }: { token: string; onDone: (customerId: string, pmId: string) => void }) {
+function CardForm({ token, onDone }: { token: string; onDone: (pmId: string) => void }) {
   const stripe = useStripe();
   const elements = useElements();
   const [submitting, setSubmitting] = useState(false);
@@ -35,7 +35,10 @@ function CardForm({ token, onDone }: { token: string; onDone: (customerId: strin
       return;
     }
     if (setupIntent && setupIntent.status === 'succeeded') {
-      onDone(String(setupIntent.customer || ''), String(setupIntent.payment_method || ''));
+      // The client-side SetupIntent does not expose `customer`; the customer id
+      // comes from our own setup-intent endpoint (see SaveCardPage).
+      const pm = setupIntent.payment_method;
+      onDone(typeof pm === 'string' ? pm : pm?.id || '');
     } else {
       setError('La confirmación no se completó. Intenta de nuevo.');
       setSubmitting(false);
@@ -73,6 +76,7 @@ export default function SaveCardPage() {
   const [info, setInfo] = useState<LinkInfo>({});
   const [stripePromise, setStripePromise] = useState<Promise<Stripe | null> | null>(null);
   const [clientSecret, setClientSecret] = useState('');
+  const [customerId, setCustomerId] = useState('');
   const [done, setDone] = useState(false);
   const [finishing, setFinishing] = useState(false);
 
@@ -96,6 +100,7 @@ export default function SaveCardPage() {
           return;
         }
         setClientSecret(sdata.client_secret);
+        setCustomerId(sdata.customer_id || '');
         setStripePromise(loadStripe(sdata.publishable_key));
       } catch {
         setInvalidMsg('Ocurrió un error. Intenta de nuevo.');
@@ -104,17 +109,22 @@ export default function SaveCardPage() {
     })();
   }, [token]);
 
-  const handleDone = async (customerId: string, pmId: string) => {
+  const handleDone = async (pmId: string) => {
     setFinishing(true);
     try {
-      await fetch(`/api/vault/card-save-link/${token}/complete`, {
+      const res = await fetch(`/api/vault/card-save-link/${token}/complete`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ payment_method_id: pmId, customer_id: customerId }),
       });
-      setDone(true);
+      if (res.ok) {
+        setDone(true);
+      } else {
+        const d = await res.json().catch(() => ({}));
+        setInvalidMsg(d.detail || 'No se pudo registrar la tarjeta. Contáctanos para completar el registro.');
+      }
     } catch {
-      setDone(true);
+      setInvalidMsg('Error de conexión al registrar la tarjeta. Contáctanos para confirmar si quedó guardada.');
     }
     setFinishing(false);
   };

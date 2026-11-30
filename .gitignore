@@ -154,3 +154,11 @@ frontend/google-play-service-account.json
 # Logs con PII de clientes
 credentials_log.txt
 **/credentials_log*.txt
+
+# Build caches (never commit)
+.next/
+**/.next/
+webapp/
+*.bak/
+.expo/
+frontend/node_modules/

@@ -39,6 +39,11 @@ export const translations = {
       viewDetails: 'Ver Detalles',
       noProperties: 'Pronto agregaremos nuevas propiedades.',
       loading: 'Cargando propiedades...',
+      noAvailabilityTitle: 'No hay disponibilidad en este momento',
+      noAvailabilityBody: 'Nuestras casas se rentan rápidamente. Únete a la lista de espera y serás el primero en enterarte cuando se libere una que se ajuste a lo que buscas.',
+      joinWaitlist: 'Únete a la lista de espera',
+      contactUs: 'Contáctanos',
+      avgWait: '⚡ La mayoría de nuestros inquilinos son contactados dentro de 30 días.',
     },
     // Services
     services: {
@@ -409,6 +414,11 @@ export const translations = {
       viewDetails: 'View Details',
       noProperties: 'New properties coming soon.',
       loading: 'Loading properties...',
+      noAvailabilityTitle: 'No homes available right now',
+      noAvailabilityBody: 'Our homes rent quickly. Join the waitlist and be the first to know when one that fits what you need opens up.',
+      joinWaitlist: 'Join the waitlist',
+      contactUs: 'Contact us',
+      avgWait: '⚡ Most of our tenants are contacted within 30 days.',
     },
     services: {
       badge: 'Our Services',

@@ -3,7 +3,7 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import { useParams, useRouter } from 'next/navigation';
 import Link from 'next/link';
-import { useAdminAuth } from '../../layout';
+import { useAdminAuth } from '../../auth-context';
 import {
   ChevronLeft, Edit3, Trash2, Save, X, Plus, Users, FileText, TrendingUp,
   Building2, DollarSign, Target, Calendar, Briefcase, CheckCircle2,

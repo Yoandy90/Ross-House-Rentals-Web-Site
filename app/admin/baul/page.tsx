@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useState, useEffect, useCallback, useMemo } from 'react';
-import { useAdminAuth } from '../layout';
+import { useAdminAuth } from '../auth-context';
 import {
   Lock, Unlock, Shield, KeyRound, Eye, EyeOff, CreditCard, Building2,
   RefreshCw, Search, AlertTriangle, CheckCircle2, Copy, ClipboardCheck,
@@ -24,7 +24,6 @@ type Method = {
   routing_masked?: string;
   is_default?: boolean;
   is_active_for_autopay?: boolean;
-  stripe_payment_method_id?: string;
   created_at?: string;
   source?: string;
   is_legacy?: boolean;

@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
-import { useAdminAuth } from '../layout';
+import { useAdminAuth } from '../auth-context';
 import {
   Building2, Users, Home, RefreshCw, Loader2, Mail, Phone, MapPin,
   Search, Download, Sparkles, TrendingUp, ArrowUpRight, Trash2,
@@ -56,7 +56,7 @@ export default function PmWaitlistAdminPage() {
   const [statusFilter, setStatusFilter] = useState<string>('all');
   const [busyId, setBusyId] = useState<string | null>(null);
 
-  const authHdr = useMemo(() => ({ Authorization: `Bearer ${token}` }), [token]);
+  const authHdr = useMemo(() => ({ 'X-Requested-With': 'rhr-admin' }), [token]);
 
   const load = useCallback(async () => {
     if (!token) return;

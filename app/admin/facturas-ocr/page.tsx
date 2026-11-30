@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useState, useEffect, useCallback, useRef, useMemo } from 'react';
-import { useAdminAuth } from '../layout';
+import { useAdminAuth } from '../auth-context';
 import {
   ScanLine, Upload, FileText, Droplets, Flame, Trash2, Wifi, Phone,
   Tv, Home, Sparkles, CheckCircle2, AlertTriangle, X, Save,

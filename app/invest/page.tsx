@@ -11,8 +11,8 @@ import Image from 'next/image'
 import Link from 'next/link'
 import { useLanguage } from '../i18n/LanguageContext'
 
-// Market-data endpoint (relative — Vercel proxies /api/* to the real Railway backend).
-const MARKET_DATA_URL = '/api/admin/market-data/city/TX/Dumas'
+// Market-data endpoint (relative — Next.js proxies /api/* to the Railway backend).
+const MARKET_DATA_URL = '/api/public/market/city/TX/Dumas'
 
 const COPY = {
   es: {

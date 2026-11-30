@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useCallback, useEffect, useState } from 'react';
-import { useAdminAuth } from '../../../admin/layout';
+import { useAdminAuth } from '../../../admin/auth-context';
 import { PAYMENT_METHODS, methodLabel } from './constants';
 
 export function PaymentsSection({ provider }: { provider: any }) {

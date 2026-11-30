@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { useAdminAuth } from '../layout';
+import { useAdminAuth } from '../auth-context';
 import {
   Globe, Users, Activity, Eye, Loader2, RefreshCw,
   TrendingUp, TrendingDown, MapPin, Clock, BarChart3, Zap, Wifi,
@@ -132,7 +132,7 @@ export default function AnalyticsPage() {
   const [activeSection, setActiveSection] = useState('live');
   const [dataQuality, setDataQuality] = useState<{ real_sessions: number; bot_sessions_excluded: number; spam_referrer_sessions: number } | null>(null);
 
-  const authHdr = useMemo(() => ({ Authorization: `Bearer ${token}` }), [token]);
+  const authHdr = useMemo(() => ({ 'X-Requested-With': 'rhr-admin' }), [token]);
 
   const loadAll = useCallback(async () => {
     if (!token) return;

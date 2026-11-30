@@ -30,7 +30,8 @@ interface OtpState {
 }
 
 interface AdminLoginScreenProps {
-  onSuccess: (token: string, user: any) => void;
+  /** The session itself is an httpOnly cookie the browser keeps. */
+  onSuccess: (user: any) => void;
 }
 
 export default function AdminLoginScreen({ onSuccess }: AdminLoginScreenProps) {
@@ -85,7 +86,8 @@ export default function AdminLoginScreen({ onSuccess }: AdminLoginScreenProps) {
         typeof window !== 'undefined' ? window.localStorage.getItem(TRUSTED_KEY) || '' : '';
       const res = await fetch('/api/admin/auth/login-step1', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        // Marks the website: the API answers with an httpOnly session cookie.
+        headers: { 'Content-Type': 'application/json', 'X-Requested-With': 'rhr-admin' },
         body: JSON.stringify({
           email: email.trim(),
           password,
@@ -102,11 +104,11 @@ export default function AdminLoginScreen({ onSuccess }: AdminLoginScreenProps) {
         setLoading(false);
         return;
       }
-      if (data.step === 'complete' && data.token) {
+      if (data.step === 'complete') {
         if (data.trusted_device_id && typeof window !== 'undefined') {
           window.localStorage.setItem(TRUSTED_KEY, data.trusted_device_id);
         }
-        onSuccess(data.token, data.user);
+        onSuccess(data.user);
         return;
       }
       if (data.step === 'otp_required') {
@@ -137,7 +139,8 @@ export default function AdminLoginScreen({ onSuccess }: AdminLoginScreenProps) {
     try {
       const res = await fetch('/api/admin/auth/login-step2', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        // Marks the website: the API answers with an httpOnly session cookie.
+        headers: { 'Content-Type': 'application/json', 'X-Requested-With': 'rhr-admin' },
         body: JSON.stringify({
           challenge_id: otp.challenge_id,
           code,
@@ -153,7 +156,7 @@ export default function AdminLoginScreen({ onSuccess }: AdminLoginScreenProps) {
       if (data.trusted_device_id && typeof window !== 'undefined') {
         window.localStorage.setItem(TRUSTED_KEY, data.trusted_device_id);
       }
-      onSuccess(data.token, data.user);
+      onSuccess(data.user);
     } catch {
       setError('Error de conexión');
     }
@@ -167,7 +170,8 @@ export default function AdminLoginScreen({ onSuccess }: AdminLoginScreenProps) {
     try {
       const res = await fetch('/api/admin/auth/login-step1/resend', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        // Marks the website: the API answers with an httpOnly session cookie.
+        headers: { 'Content-Type': 'application/json', 'X-Requested-With': 'rhr-admin' },
         body: JSON.stringify({ challenge_id: otp.challenge_id }),
       });
       const data = await res.json();

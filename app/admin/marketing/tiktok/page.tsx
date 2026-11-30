@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
-import { useAdminAuth } from '../../layout';
+import { useAdminAuth } from '../../auth-context';
 import {
   Music2, Link2, Unlink, Loader2, RefreshCw, Send, ExternalLink,
   CheckCircle2, XCircle, Clock, AlertTriangle, Video, ShieldCheck, Copy, Check,
@@ -53,8 +53,9 @@ const PRIVACY_LABELS: Record<string, string> = {
   SELF_ONLY: '🔒 Solo yo',
 };
 
-// Direct-to-backend base for large file uploads (bypasses Vercel proxy limits)
-const API_BASE = process.env.NEXT_PUBLIC_BACKEND_URL || '';
+// Same-origin /api (proxied by Next.js to the backend) so the httpOnly admin
+// session cookie is sent. Large uploads are covered by proxyTimeout in next.config.js.
+const API_BASE = '';
 
 const STATUS_META: Record<string, { label: string; cls: string; Icon: any }> = {
   PUBLISH_COMPLETE: { label: 'Publicado', cls: 'bg-emerald-500/15 text-emerald-300 border-emerald-500/30', Icon: CheckCircle2 },
@@ -88,7 +89,7 @@ export default function TikTokPage() {
   const [disableStitch, setDisableStitch] = useState(false);
   const [consent, setConsent] = useState(false);
 
-  const authHdr = useMemo(() => ({ Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' }), [token]);
+  const authHdr = useMemo(() => ({ 'X-Requested-With': 'rhr-admin', 'Content-Type': 'application/json' }), [token]);
   const showToast = (msg: string, type: 'ok' | 'err' = 'ok') => {
     setToast({ msg, type });
     setTimeout(() => setToast(null), 4500);
@@ -162,7 +163,7 @@ export default function TikTokPage() {
         fd.append('disable_stitch', String(disableStitch));
         fd.append('mode', mode);
         r = await fetch(`${API_BASE}/api/admin/marketing/tiktok/publish-file`, {
-          method: 'POST', headers: { Authorization: `Bearer ${token}` }, body: fd,
+          method: 'POST', headers: { 'X-Requested-With': 'rhr-admin' }, body: fd,
         });
       } else {
         r = await fetch('/api/admin/marketing/tiktok/publish', {

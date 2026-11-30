@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useState, useEffect, useCallback } from 'react';
-import { useAdminAuth } from '../layout';
+import { useAdminAuth } from '../auth-context';
 import {
   TrendingUp, TrendingDown, DollarSign, Home, Users, Percent,
   BarChart3, PiggyBank, Calendar, ArrowUpRight, ArrowDownRight,
@@ -132,7 +132,7 @@ export default function RendimientoPage() {
                 <YAxis tick={{ fill: '#6b7280', fontSize: 11 }} axisLine={false} tickLine={false} width={58} tickFormatter={axisFmt} />
                 <Tooltip
                   contentStyle={{ backgroundColor: '#1a1a2e', border: '1px solid rgba(255,255,255,0.1)', borderRadius: 12, fontSize: 12, color: '#fff' }}
-                  formatter={(v: number) => [fmt(v), '']}
+                  formatter={(v) => [fmt(Number(v)), '']}
                 />
                 <Bar dataKey="ingresos" fill="#10b981" radius={[6, 6, 0, 0]} name="Ingresos" />
                 <Bar dataKey="gastos" fill="#ef4444" radius={[6, 6, 0, 0]} name="Gastos" />
@@ -159,7 +159,7 @@ export default function RendimientoPage() {
                     ))}
                   </Pie>
                   <Tooltip contentStyle={{ backgroundColor: '#1a1a2e', border: '1px solid rgba(255,255,255,0.1)', borderRadius: 12, fontSize: 11, color: '#fff' }}
-                    formatter={(v: number) => [fmt(v), '']} />
+                    formatter={(v) => [fmt(Number(v)), '']} />
                 </PieChart>
               </ResponsiveContainer>
               <div className="space-y-1.5 mt-2">
@@ -198,7 +198,7 @@ export default function RendimientoPage() {
               <XAxis dataKey="name" tick={{ fill: '#6b7280', fontSize: 11 }} axisLine={false} tickLine={false} />
               <YAxis tick={{ fill: '#6b7280', fontSize: 11 }} axisLine={false} tickLine={false} width={58} tickFormatter={axisFmt} />
               <Tooltip contentStyle={{ backgroundColor: '#1a1a2e', border: '1px solid rgba(255,255,255,0.1)', borderRadius: 12, fontSize: 12, color: '#fff' }}
-                formatter={(v: number) => [fmt(v), 'Neto']} />
+                formatter={(v) => [fmt(Number(v)), 'Neto']} />
               <Area type="monotone" dataKey="neto" stroke="#818cf8" fill="url(#netGrad)" strokeWidth={2.5} />
             </AreaChart>
           </ResponsiveContainer>

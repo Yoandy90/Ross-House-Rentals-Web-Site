@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useCallback, useEffect, useState } from 'react';
-import { useAdminAuth } from '../layout';
+import { useAdminAuth } from '../auth-context';
 import {
   Droplets, RefreshCw, Plus, Trash2, Pencil, X, Save, ExternalLink,
   AlertTriangle, CheckCircle2, Loader2,

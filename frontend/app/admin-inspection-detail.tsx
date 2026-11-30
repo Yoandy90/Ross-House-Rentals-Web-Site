@@ -8,24 +8,17 @@ import { LinearGradient } from 'expo-linear-gradient';
 import { Ionicons } from '@expo/vector-icons';
 import { useRouter, useLocalSearchParams } from 'expo-router';
 import { useAuth } from '../src/contexts/AuthContext';
-import { apiCall } from '../src/utils/api';
-import * as ImagePicker from 'expo-image-picker';
+import { apiCall, getToken } from '../src/utils/api';
+import { Config } from '../src/constants/config';
+
+const API_URL = Config.API_URL;
+import { roomsFromApi, roomsToApi, type ChecklistRoom } from '../src/utils/inspectionRooms';
 import * as FileSystem from 'expo-file-system/legacy';
 import * as Sharing from 'expo-sharing';
 import SignaturePad from '../src/components/SignaturePad';
 import { useColors } from '../src/constants/theme';
 
-interface RoomItem {
-  name: string;
-  condition: 'excellent' | 'good' | 'fair' | 'poor' | 'na';
-  notes: string;
-  photos: string[];
-}
-
-interface Room {
-  room_name: string;
-  items: RoomItem[];
-}
+type Room = ChecklistRoom;
 
 interface Inspection {
   _id: string;
@@ -40,7 +33,7 @@ interface Inspection {
   scheduled_date: string;
   inspector_name: string;
   notes: string;
-  rooms: Room[];
+  rooms: unknown;
   admin_signature?: string;
   admin_signature_date?: string;
   tenant_signature?: string;
@@ -48,27 +41,12 @@ interface Inspection {
   pending_tenant_signature?: boolean;
 }
 
-const ROOMS = [
-  { id: 'living_room', name: 'Sala', icon: 'tv-outline' },
-  { id: 'kitchen', name: 'Cocina', icon: 'restaurant-outline' },
-  { id: 'bathroom', name: 'Baño', icon: 'water-outline' },
-  { id: 'bedroom_1', name: 'Recámara Principal', icon: 'bed-outline' },
-  { id: 'bedroom_2', name: 'Recámara 2', icon: 'bed-outline' },
-  { id: 'garage', name: 'Garage', icon: 'car-outline' },
-  { id: 'exterior', name: 'Exterior', icon: 'home-outline' },
-];
-
-const ITEMS = [
-  'Paredes', 'Piso', 'Techo', 'Ventanas', 'Puertas', 
-  'Iluminación', 'Enchufes', 'Gabinetes', 'Limpieza General',
-];
-
+// Same condition scale as the admin website.
 const CONDITIONS = {
-  excellent: { label: 'Excelente', color: '#10b981', icon: 'checkmark-circle' },
-  good: { label: 'Bueno', color: '#3b82f6', icon: 'thumbs-up' },
+  good: { label: 'Bueno', color: '#10b981', icon: 'checkmark-circle' },
   fair: { label: 'Regular', color: '#f59e0b', icon: 'alert-circle' },
   poor: { label: 'Malo', color: '#ef4444', icon: 'close-circle' },
-  na: { label: 'N/A', color: '#6b7280', icon: 'remove-circle' },
+  damaged: { label: 'Dañado', color: '#7f1d1d', icon: 'warning' },
 };
 
 export default function AdminInspectionDetailScreen() {
@@ -77,6 +55,7 @@ export default function AdminInspectionDetailScreen() {
   const router = useRouter();
   const params = useLocalSearchParams();
   const inspectionId = Array.isArray(params.id) ? params.id[0] : params.id;
+  const id = inspectionId;
   const { user } = useAuth();
   const [inspection, setInspection] = useState<Inspection | null>(null);
   const [loading, setLoading] = useState(true);
@@ -94,8 +73,22 @@ export default function AdminInspectionDetailScreen() {
     }
     try {
       const data = await apiCall(`/admin/inspections/${inspectionId}`);
-      setInspection(data.inspection);
-      setLocalRooms(data.inspection.rooms || initializeRooms());
+      setLocalRooms(roomsFromApi(data.inspection?.rooms, data.rooms || [], data.items || []));
+      // The API stores signatures as evidence records under `signatures.{admin,tenant}`.
+      const sig = data.inspection?.signatures || {};
+      setInspection({
+        ...data.inspection,
+        inspection_type: data.inspection?.inspection_type || data.inspection?.type || 'routine',
+        admin_signature: sig.admin?.signature_data_url,
+        admin_signature_date: sig.admin?.signed_at,
+        tenant_signature: sig.tenant?.signature_data_url,
+        tenant_signature_date: sig.tenant?.signed_at,
+        // Once the inspector signs, the tenant can sign from their own app.
+        pending_tenant_signature: data.inspection?.status === 'in_progress' && !!sig.admin && !sig.tenant,
+      });
+      if (data.inspection?.tenant_dispute?.reason) {
+        Alert.alert('Objeción del inquilino', data.inspection.tenant_dispute.reason);
+      }
     } catch (e) {
       console.error(e);
       Alert.alert('Error', 'No se pudo cargar la inspección');
@@ -107,18 +100,6 @@ export default function AdminInspectionDetailScreen() {
   useEffect(() => {
     fetchInspection();
   }, [fetchInspection]);
-
-  const initializeRooms = (): Room[] => {
-    return ROOMS.map(room => ({
-      room_name: room.id,
-      items: ITEMS.map(item => ({
-        name: item,
-        condition: 'na' as const,
-        notes: '',
-        photos: [],
-      })),
-    }));
-  };
 
   const updateItemCondition = (roomId: string, itemName: string, condition: string) => {
     setLocalRooms(prev => prev.map(room => {
@@ -146,30 +127,10 @@ export default function AdminInspectionDetailScreen() {
     }));
   };
 
-  const takePhoto = async (roomId: string, itemName: string) => {
-    const result = await ImagePicker.launchCameraAsync({
-      quality: 0.5,
-      base64: true,
-    });
-
-    if (!result.canceled && result.assets[0].base64) {
-      const photoUri = `data:image/jpeg;base64,${result.assets[0].base64}`;
-      setLocalRooms(prev => prev.map(room => {
-        if (room.room_name !== roomId) return room;
-        return {
-          ...room,
-          items: room.items.map(item => {
-            if (item.name !== itemName) return item;
-            return { ...item, photos: [...item.photos, photoUri] };
-          }),
-        };
-      }));
-    }
-  };
-
   const saveInspection = async (newStatus?: string) => {
     setSaving(true);
     try {
+      const token = await getToken();
       const res = await fetch(`${API_URL}/api/admin/inspections/${id}`, {
         method: 'PUT',
         headers: {
@@ -177,7 +138,7 @@ export default function AdminInspectionDetailScreen() {
           'Content-Type': 'application/json',
         },
         body: JSON.stringify({
-          rooms: localRooms,
+          rooms: roomsToApi(localRooms),
           status: newStatus || inspection?.status,
         }),
       });
@@ -196,114 +157,56 @@ export default function AdminInspectionDetailScreen() {
     }
   };
 
-  const handleSignature = async (signatureBase64: string) => {
+  const handleSignature = async (signatureDataUrl: string) => {
+    const signer = showSignatureModal;
+    if (!signer || !inspection) return;
     setSaving(true);
     try {
-      const field = showSignatureModal === 'admin' ? 'admin_signature' : 'tenant_signature';
-      const dateField = showSignatureModal === 'admin' ? 'admin_signature_date' : 'tenant_signature_date';
-      
-      const res = await fetch(`${API_URL}/api/admin/inspections/${id}`, {
-        method: 'PUT',
-        headers: {
-          'Authorization': `Bearer ${token}`,
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify({
-          [field]: signatureBase64,
-          [dateField]: new Date().toISOString(),
-          // If both signatures are done, mark as completed
-          status: (showSignatureModal === 'tenant' && inspection?.admin_signature) ? 'completed' : inspection?.status,
-        }),
-      });
-      
-      if (res.ok) {
-        Alert.alert('✅ Firmado', 'La firma se ha guardado correctamente');
-        setShowSignatureModal(null);
-        fetchInspection();
-      } else {
-        const data = await res.json();
-        Alert.alert('Error', data.detail || 'No se pudo guardar la firma');
+      // Signatures can only be captured while the inspection is in progress.
+      if (inspection.status === 'pending') {
+        await apiCall(`/admin/inspections/${id}`, { method: 'PUT', body: { status: 'in_progress' } });
       }
+      const signerName = signer === 'admin'
+        ? (user?.name || 'Inspector')
+        : (inspection.tenant_name || 'Inquilino');
+      await apiCall(`/admin/inspections/${id}/signatures/${signer}`, {
+        method: 'POST',
+        body: {
+          consent_acknowledged: true, // the pad shows the legal acknowledgement before "Confirmar Firma"
+          signer_name: signerName,
+          signature_data_url: signatureDataUrl,
+        },
+      });
+      Alert.alert('✅ Firmado', 'La firma se ha guardado correctamente');
+      setShowSignatureModal(null);
+      fetchInspection();
     } catch (e: any) {
-      Alert.alert('Error', e.message || 'Error de conexión');
+      Alert.alert('Error', e.message || 'No se pudo guardar la firma');
     } finally {
       setSaving(false);
     }
   };
 
-  // Send inspection for remote signature by tenant
-  const sendForRemoteSignature = async () => {
-    if (!inspection?.admin_signature) {
-      Alert.alert('Error', 'Primero debes firmar la inspección como administrador');
-      return;
-    }
-
-    Alert.alert(
-      '📱 Enviar para Firma Remota',
-      `El inquilino "${inspection.tenant_name || 'asignado'}" recibirá una notificación en su app para revisar y firmar esta inspección desde su dispositivo.`,
-      [
-        { text: 'Cancelar', style: 'cancel' },
-        {
-          text: 'Enviar',
-          onPress: async () => {
-            setSaving(true);
-            try {
-              const res = await fetch(`${API_URL}/api/admin/inspections/${id}/send-for-signature`, {
-                method: 'POST',
-                headers: {
-                  'Authorization': `Bearer ${token}`,
-                  'Content-Type': 'application/json',
-                },
-              });
-              
-              if (res.ok) {
-                Alert.alert(
-                  '✅ Enviado',
-                  'El inquilino recibirá una notificación y podrá firmar desde su app.',
-                  [{ text: 'OK', onPress: () => fetchInspection() }]
-                );
-              } else {
-                const data = await res.json();
-                Alert.alert('Error', data.detail || 'No se pudo enviar');
-              }
-            } catch (e: any) {
-              Alert.alert('Error', e.message || 'Error de conexión');
-            } finally {
-              setSaving(false);
-            }
-          }
-        }
-      ]
-    );
-  };
-
   const downloadPDF = async () => {
     setSaving(true);
     try {
-      const res = await fetch(`${API_URL}/api/admin/inspections/${id}/pdf`, {
-        headers: { 'Authorization': `Bearer ${token}` },
+      const token = await getToken();
+      const fileUri = `${FileSystem.cacheDirectory}Inspeccion_${id}.pdf`;
+      // The API returns the PDF bytes directly (application/pdf), not JSON.
+      const res = await FileSystem.downloadAsync(`${API_URL}/api/admin/inspections/${id}/pdf`, fileUri, {
+        headers: { Authorization: `Bearer ${token}` },
       });
-      
-      if (res.ok) {
-        const data = await res.json();
-        const filename = data.filename || `Inspeccion_${id}.pdf`;
-        const fileUri = `${FileSystem.cacheDirectory}${filename}`;
-        
-        await FileSystem.writeAsStringAsync(fileUri, data.pdf_base64, {
-          encoding: FileSystem.EncodingType.Base64,
+      if (res.status !== 200) {
+        Alert.alert('Error', 'No se pudo generar el PDF');
+        return;
+      }
+      if (await Sharing.isAvailableAsync()) {
+        await Sharing.shareAsync(res.uri, {
+          mimeType: 'application/pdf',
+          dialogTitle: 'Compartir Inspección PDF',
         });
-        
-        if (await Sharing.isAvailableAsync()) {
-          await Sharing.shareAsync(fileUri, {
-            mimeType: 'application/pdf',
-            dialogTitle: 'Compartir Inspección PDF',
-          });
-        } else {
-          Alert.alert('✅ PDF Generado', `Archivo guardado: ${filename}`);
-        }
       } else {
-        const data = await res.json();
-        Alert.alert('Error', data.detail || 'No se pudo generar el PDF');
+        Alert.alert('✅ PDF Generado', 'El PDF se guardó en el dispositivo.');
       }
     } catch (e: any) {
       Alert.alert('Error', e.message || 'Error generando PDF');
@@ -332,6 +235,7 @@ export default function AdminInspectionDetailScreen() {
   const doSendEmail = async (email: string) => {
     setSaving(true);
     try {
+      const token = await getToken();
       const res = await fetch(`${API_URL}/api/admin/inspections/${id}/send-email`, {
         method: 'POST',
         headers: {
@@ -374,9 +278,10 @@ export default function AdminInspectionDetailScreen() {
     );
   }
 
-  const getRoomConfig = (roomId: string) => ROOMS.find(r => r.id === roomId) || { name: roomId, icon: 'cube-outline' };
+  // Room names come from the API ("Cocina/Kitchen"): show the Spanish part.
+  const getRoomConfig = (roomId: string) => ({ name: roomId.split('/')[0], icon: 'cube-outline' });
   const getRoomProgress = (room: Room) => {
-    const completed = room.items.filter(i => i.condition !== 'na').length;
+    const completed = room.items.filter(i => i.condition !== 'good' || i.notes.trim()).length;
     return { completed, total: room.items.length };
   };
 
@@ -436,7 +341,7 @@ export default function AdminInspectionDetailScreen() {
                 </View>
                 <View style={styles.roomInfo}>
                   <Text style={styles.roomName}>{config.name}</Text>
-                  <Text style={styles.roomProgress}>{progress.completed}/{progress.total} items revisados</Text>
+                  <Text style={styles.roomProgress}>{progress.completed} de {progress.total} con observaciones</Text>
                 </View>
                 <Ionicons name={isExpanded ? 'chevron-up' : 'chevron-down'} size={20} color={C.textMuted} />
               </TouchableOpacity>
@@ -463,21 +368,6 @@ export default function AdminInspectionDetailScreen() {
                         ))}
                       </View>
 
-                      {/* Photo & Notes */}
-                      <View style={styles.itemActions}>
-                        <TouchableOpacity 
-                          style={styles.photoBtn}
-                          onPress={() => takePhoto(room.room_name, item.name)}
-                        >
-                          <Ionicons name="camera-outline" size={16} color="#3b82f6" />
-                          {item.photos.length > 0 && (
-                            <View style={styles.photoBadge}>
-                              <Text style={styles.photoBadgeText}>{item.photos.length}</Text>
-                            </View>
-                          )}
-                        </TouchableOpacity>
-                      </View>
-
                       {/* Notes Input */}
                       <TextInput
                         style={styles.notesInput}
@@ -488,14 +378,6 @@ export default function AdminInspectionDetailScreen() {
                         multiline
                       />
 
-                      {/* Photo Previews */}
-                      {item.photos.length > 0 && (
-                        <ScrollView horizontal style={styles.photosRow}>
-                          {item.photos.map((photo, pIdx) => (
-                            <Image key={pIdx} source={{ uri: photo }} style={styles.photoThumb} />
-                          ))}
-                        </ScrollView>
-                      )}
                     </View>
                   ))}
                 </View>
@@ -554,8 +436,13 @@ export default function AdminInspectionDetailScreen() {
                   <Text style={styles.pendingText}>Esperando firma del inquilino</Text>
                 </View>
                 <Text style={styles.pendingSubtext}>
-                  Se envió notificación al inquilino. Cuando firme desde su app, se completará automáticamente.
+                  El inquilino puede firmar desde su app (sección Inspecciones). Cuando firme recibirás una notificación y podrás marcarla como completada.
                 </Text>
+                <TouchableOpacity style={styles.signButton} onPress={() => setShowSignatureModal('tenant')}>
+                  <LinearGradient colors={['#0ea5e9', '#0284c7']} style={StyleSheet.absoluteFill} />
+                  <Ionicons name="create-outline" size={18} color="#fff" />
+                  <Text style={styles.signButtonText}>Firmar aquí (presencial)</Text>
+                </TouchableOpacity>
               </View>
             ) : (
               <View style={styles.signatureOptions}>
@@ -571,16 +458,6 @@ export default function AdminInspectionDetailScreen() {
                   </Text>
                 </TouchableOpacity>
                 
-                {inspection.admin_signature && (
-                  <TouchableOpacity 
-                    style={styles.remoteSignButton}
-                    onPress={sendForRemoteSignature}
-                    disabled={saving}
-                  >
-                    <Ionicons name="phone-portrait-outline" size={18} color="#ec4899" />
-                    <Text style={styles.remoteSignText}>Enviar para Firma Remota</Text>
-                  </TouchableOpacity>
-                )}
               </View>
             )}
           </View>
@@ -643,7 +520,7 @@ export default function AdminInspectionDetailScreen() {
       <Modal visible={showSignatureModal !== null} transparent animationType="fade">
         <View style={styles.modalOverlay}>
           <SignaturePad
-            signerName={showSignatureModal === 'admin' ? (user?.first_name || 'Inspector') : inspection.tenant_name}
+            signerName={showSignatureModal === 'admin' ? (user?.name || 'Inspector') : inspection.tenant_name}
             signerRole={showSignatureModal || 'admin'}
             onSave={handleSignature}
             onCancel={() => setShowSignatureModal(null)}

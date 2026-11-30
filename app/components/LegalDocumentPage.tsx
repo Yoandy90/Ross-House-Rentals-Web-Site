@@ -1,5 +1,6 @@
 import { ArrowLeft, Shield, FileText, Globe, Trash2, Mail, Phone, MapPin } from 'lucide-react';
 import Link from 'next/link';
+import { escapeHtml, safeHref } from '../lib/safeHtml';
 
 const BACKEND_URL = process.env.BACKEND_URL || 'https://ross-house-backend-production.up.railway.app';
 
@@ -45,14 +46,11 @@ function renderMarkdown(md: string): string {
   let inOrderedList = false;
 
   const inline = (s: string) =>
-    s
-      .replace(/&/g, '&amp;')
-      .replace(/</g, '&lt;')
-      .replace(/>/g, '&gt;')
+    escapeHtml(s)
       .replace(/`([^`]+)`/g, '<code class="bg-white/10 px-1.5 py-0.5 rounded text-emerald-300 text-xs">$1</code>')
       .replace(/\*\*([^*]+)\*\*/g, '<strong class="text-white">$1</strong>')
       .replace(/\*([^*]+)\*/g, '<em>$1</em>')
-      .replace(/\[([^\]]+)\]\(([^)]+)\)/g, '<a href="$2" class="text-emerald-400 hover:text-emerald-300 underline" target="_blank" rel="noopener noreferrer">$1</a>');
+      .replace(/\[([^\]]+)\]\(([^)]+)\)/g, (_m, text, href) => `<a href="${safeHref(href)}" class="text-emerald-400 hover:text-emerald-300 underline" target="_blank" rel="noopener noreferrer">${text}</a>`);
 
   for (let raw of lines) {
     const line = raw.replace(/\r$/, '');

@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useCallback, useEffect, useState } from 'react';
-import { useAdminAuth } from '../../layout';
+import { useAdminAuth } from '../../auth-context';
 import {
   Sparkles, RefreshCw, TrendingUp, TrendingDown, Minus, Lightbulb,
   AlertTriangle, ChevronRight, Brain, Home, Users, DollarSign,
@@ -64,7 +64,7 @@ export default function BusinessInsightsPage() {
     setError(null);
     try {
       const url = `/api/admin/ai-brain/business-insights${refresh ? '?refresh=1' : ''}`;
-      const res = await fetch(url, { headers: { Authorization: `Bearer ${token}` } });
+      const res = await fetch(url, { headers: { 'X-Requested-With': 'rhr-admin' } });
       if (!res.ok) throw new Error(`${res.status}`);
       const json = await res.json();
       setData(json);

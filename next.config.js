@@ -5,15 +5,14 @@ const BACKEND_URL = process.env.BACKEND_URL || 'https://ross-house-backend-produ
 const nextConfig = {
   reactStrictMode: true,
   
-  // Performance: Enable SWC minification
-  swcMinify: true,
   
   // Build optimizations
   typescript: {
-    ignoreBuildErrors: true,
+    // Type errors must fail the build (they were hiding real bugs).
+    ignoreBuildErrors: false,
   },
   eslint: {
-    ignoreDuringBuilds: true,
+    ignoreDuringBuilds: false,
   },
   
   // Image optimization
@@ -57,6 +56,12 @@ const nextConfig = {
   poweredByHeader: false,
   
   // API Rewrites to Railway backend
+  // The /api proxy below carries large admin uploads (TikTok videos); the
+  // default 30 s proxy timeout is too short for them.
+  experimental: {
+    proxyTimeout: 300000,
+  },
+
   async rewrites() {
     return [
       {

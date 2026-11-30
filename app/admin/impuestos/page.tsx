@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useCallback, useEffect, useState } from 'react';
-import { useAdminAuth } from '../layout';
+import { useAdminAuth } from '../auth-context';
 import {
   Landmark, RefreshCw, ExternalLink, CheckCircle2, AlertTriangle,
   Loader2, CreditCard, Clock,

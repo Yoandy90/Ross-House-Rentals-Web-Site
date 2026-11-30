@@ -8,7 +8,7 @@ import {
   Wrench, Calendar, CreditCard, Activity, PieChart, BarChart3,
   Sparkles, Zap, Shield, Bell
 } from 'lucide-react';
-import { useAdminAuth } from './layout';
+import { useAdminAuth } from './auth-context';
 
 interface DashboardStats {
   totalProperties: number;
@@ -42,9 +42,9 @@ export default function AdminDashboard() {
       if (!token) return;
       try {
         // Call the REAL Ross House backend on Railway directly
-        const apiBase = process.env.NEXT_PUBLIC_RHR_API_URL || 'https://ross-house-backend-production.up.railway.app';
+        const apiBase = ''; // same-origin /api so the admin session cookie is sent
         const res = await fetch(`${apiBase}/api/admin/rental-dashboard`, {
-          headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' },
+          headers: { 'X-Requested-With': 'rhr-admin', 'Content-Type': 'application/json' },
         });
         if (res.ok) {
           const raw = await res.json();

@@ -55,7 +55,13 @@ export default function AdminInspectionsScreen() {
   const fetchInspections = useCallback(async () => {
     try {
       const data = await apiCall('/admin/inspections');
-      setInspections(data.inspections || []);
+      // The API names the type `type` and keeps signatures under `signatures`.
+      setInspections((data.inspections || []).map((i: any) => ({
+        ...i,
+        inspection_type: i.inspection_type || i.type || 'routine',
+        admin_signature: i.admin_signature || i.signatures?.admin?.signed_at,
+        tenant_signature: i.tenant_signature || i.signatures?.tenant?.signed_at,
+      })));
     } catch (e) {
       console.error('Error fetching inspections:', e);
     } finally {
@@ -178,8 +184,8 @@ export default function AdminInspectionsScreen() {
           </View>
         ) : (
           filteredInspections.map(insp => {
-            const status = STATUS_CONFIG[insp.status];
-            const type = TYPE_CONFIG[insp.inspection_type];
+            const status = STATUS_CONFIG[insp.status as keyof typeof STATUS_CONFIG] || STATUS_CONFIG.pending;
+            const type = TYPE_CONFIG[insp.inspection_type as keyof typeof TYPE_CONFIG] || TYPE_CONFIG.routine;
             const hasSignatures = insp.admin_signature && insp.tenant_signature;
 
             return (

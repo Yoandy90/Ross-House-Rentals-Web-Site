@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
-import { useAdminAuth } from '../layout';
+import { useAdminAuth } from '../auth-context';
 import {
   Smartphone, Users, Apple, Wifi, WifiOff, RefreshCw, Loader2,
   Search, Download, Send, TrendingUp, Sparkles, X, Check, MessageSquare, Mail, PieChart,
@@ -109,7 +109,7 @@ export default function AppAdoptionPage() {
   const [timelineEvents, setTimelineEvents] = useState<TimelineEvent[]>([]);
   const [timelineLoading, setTimelineLoading] = useState(false);
 
-  const authHdr = useMemo(() => ({ Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' }), [token]);
+  const authHdr = useMemo(() => ({ 'X-Requested-With': 'rhr-admin', 'Content-Type': 'application/json' }), [token]);
 
   const load = useCallback(async () => {
     if (!token) return;
@@ -178,7 +178,7 @@ export default function AppAdoptionPage() {
   };
 
   const exportCsv = () => {
-    fetch(`/api/admin/app-adoption/export.csv?role=${role}&status=${statusFilter}`, { headers: { Authorization: `Bearer ${token}` } })
+    fetch(`/api/admin/app-adoption/export.csv?role=${role}&status=${statusFilter}`, { headers: { 'X-Requested-With': 'rhr-admin' } })
       .then(r => r.blob())
       .then(blob => {
         const dl = URL.createObjectURL(blob);

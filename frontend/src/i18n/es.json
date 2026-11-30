@@ -202,7 +202,11 @@
     "status_closed": "Cerrado",
     "urgent": "Urgente",
     "no_requests": "Sin solicitudes",
-    "no_requests_desc": "No tienes solicitudes de mantenimiento. ¡Tu hogar está en orden!"
+    "no_requests_desc": "No tienes solicitudes de mantenimiento. ¡Tu hogar está en orden!",
+    "status_pending": "Pendiente",
+    "status_assigned": "Asignado",
+    "status_scheduled": "Programado",
+    "status_cancelled": "Cancelado"
   },
   "documents": {
     "title": "Mis Documentos",

@@ -5,7 +5,7 @@ import {
   Mail, Phone, MapPin, Globe, ExternalLink, DollarSign, Award, Briefcase,
   Shield, Star, Clock, Hammer, Layers, Send, Trash2, X, FileText, Camera,
 } from 'lucide-react';
-import { useAdminAuth } from '../../../admin/layout';
+import { useAdminAuth } from '../../../admin/auth-context';
 import { STATUS_CFG, SERVICE_ICONS, SERVICE_LABELS, type Provider, type Status } from './constants';
 import { Section, Info, MediaGrid, Lightbox } from './ui';
 import DispatchModal from './DispatchModal';

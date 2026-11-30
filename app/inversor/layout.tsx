@@ -5,22 +5,16 @@ import { useRouter, usePathname } from 'next/navigation';
 import Link from 'next/link';
 import { LayoutDashboard, Briefcase, TrendingUp, FileText, LogOut, Building2 } from 'lucide-react';
 
-type InvestorCtx = {
-  user: any;
-  token: string;
-  headers: () => HeadersInit;
-  logout: () => void;
-};
+import { Ctx, type InvestorCtx } from './auth-context';
+import FeatureGate from '../components/FeatureGate';
 
-const Ctx = createContext<InvestorCtx | null>(null);
-
-export const useInvestorAuth = () => {
-  const v = useContext(Ctx);
-  if (!v) throw new Error('useInvestorAuth must be inside InvestorLayout');
-  return v;
-};
-
+// The investor portal stays closed until it is switched on in
+// Admin → Configuración → Módulos.
 export default function InvestorLayout({ children }: { children: React.ReactNode }) {
+  return <FeatureGate feature="investor_portal"><InvestorShell>{children}</InvestorShell></FeatureGate>;
+}
+
+function InvestorShell({ children }: { children: React.ReactNode }) {
   const router = useRouter();
   const pathname = usePathname();
   const isLogin = pathname === '/inversor' || pathname === '/inversor/login';

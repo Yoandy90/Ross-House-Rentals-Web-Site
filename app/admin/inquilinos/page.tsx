@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useState, useEffect, useCallback } from 'react';
-import { useAdminAuth } from '../layout';
+import { useAdminAuth } from '../auth-context';
 import {
   Users, Plus, Search, Phone, Mail, Edit3, Trash2,
   X, Save, RefreshCw, ChevronDown, ChevronUp, Eye, EyeOff,
@@ -9,7 +9,8 @@ import {
   ChevronLeft, ChevronRight, ChevronsLeft, ChevronsRight,
 } from 'lucide-react';
 
-const API_BASE = process.env.NEXT_PUBLIC_RHR_API_URL || 'https://ross-house-backend-production.up.railway.app';
+// Same-origin /api (proxied to the backend) so the httpOnly admin cookie is sent.
+const API_BASE = '';
 
 const STATUS_MAP: Record<string, { label: string; color: string; bg: string; border: string }> = {
   active: { label: 'Activo', color: 'text-emerald-400', bg: 'bg-emerald-500/10', border: 'border-emerald-500/20' },
@@ -62,7 +63,7 @@ export default function InquilinosPage() {
   });
 
   const headers = useCallback(() => ({
-    Authorization: `Bearer ${token}`,
+    'X-Requested-With': 'rhr-admin',
     'Content-Type': 'application/json',
   }), [token]);
 

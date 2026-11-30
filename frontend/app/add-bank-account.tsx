@@ -72,7 +72,7 @@ export default function AddBankAccountScreen() {
 
       <View style={styles.header}>
         <TouchableOpacity onPress={() => router.back()} style={styles.backBtn}>
-          <Ionicons name="chevron-back" size={28} color={C.text} />
+          <Ionicons name="chevron-back" size={28} color={C.textPrimary} />
         </TouchableOpacity>
         <Text style={styles.headerTitle}>Agregar Banco (ACH)</Text>
         <View style={{ width: 28 }} />

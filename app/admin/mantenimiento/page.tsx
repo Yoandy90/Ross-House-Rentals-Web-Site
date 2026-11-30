@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useState, useEffect, useCallback } from 'react';
-import { useAdminAuth } from '../layout';
+import { useAdminAuth } from '../auth-context';
 import {
   Wrench, Search, Clock, CheckCircle2, AlertTriangle, XCircle,
   ChevronDown, ChevronUp, Home, Users, Calendar, MessageSquare,

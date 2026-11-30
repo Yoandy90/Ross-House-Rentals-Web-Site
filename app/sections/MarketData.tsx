@@ -9,10 +9,10 @@ export default function MarketData() {
   const [loading, setLoading] = useState(true)
 
   useEffect(() => {
-    // Relative URL — Vercel proxies /api/* to the real Railway backend.
+    // Relative URL — Next.js proxies /api/* to the Railway backend.
     // The market-data endpoint is under /admin/* by convention but doesn't
     // require auth (public market metrics).
-    fetch(`/api/admin/market-data/city/TX/Dumas`)
+    fetch(`/api/public/market/city/TX/Dumas`)
       .then(r => r.json())
       .then(d => { setData(d.market_data); setLoading(false) })
       .catch(() => setLoading(false))

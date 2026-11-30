@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useState, useEffect, useCallback, useRef } from 'react';
-import { useAdminAuth } from '../layout';
+import { useAdminAuth } from '../auth-context';
 import {
   DollarSign, Plus, Search, Calendar, Home, Wrench, Trash2, Edit3,
   RefreshCw, X, Save, Droplets, Zap, Shield, Hammer, Paintbrush,

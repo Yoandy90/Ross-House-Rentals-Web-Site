@@ -26,7 +26,7 @@ interface AuthContextType {
   loginWithEmail: (email: string, password: string) => Promise<void>;
   adminLoginStep1: (email: string, password: string) => Promise<{ step: string; challenge_id?: string; masked?: string; channel?: string }>;
   adminLoginStep2: (challengeId: string, code: string) => Promise<void>;
-  signInWithOTP: (phone: string, code: string) => Promise<void>;
+  signInWithOTP: (phone: string, code: string) => Promise<{ is_new_user: boolean; profile_complete: boolean }>;
   sendOTP: (phone: string) => Promise<{ sms_sent: boolean; is_new_user: boolean; message: string }>;
   logout: () => Promise<void>;
   register: (data: {
@@ -35,6 +35,7 @@ interface AuthContextType {
     phone: string;
     role: UserRole;
     company_name?: string;
+    password?: string;
   }) => Promise<void>;
 }
 
@@ -47,7 +48,9 @@ const AuthContext = createContext<AuthContextType>({
   isAuthenticated: false,
   login: async () => {},
   loginWithEmail: async () => {},
-  signInWithOTP: async () => {},
+  adminLoginStep1: async () => ({ step: '' }),
+  adminLoginStep2: async () => {},
+  signInWithOTP: async () => ({ is_new_user: false, profile_complete: false }),
   sendOTP: async () => ({ sms_sent: false, is_new_user: false, message: '' }),
   logout: async () => {},
   register: async () => {},
@@ -256,6 +259,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     phone: string;
     role: UserRole;
     company_name?: string;
+    password?: string;
   }) => {
     const result = await apiCall('/public/marketplace-register', {
       method: 'POST',

@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useCallback, useEffect, useState } from 'react';
-import { useAdminAuth } from '../layout';
+import { useAdminAuth } from '../auth-context';
 import ProviderRecruitPanel from '../../components/admin/ProviderRecruitPanel';
 import {
   Wrench, Search, Download, Settings as SettingsIcon, Eye, Loader2,
