@@ -34,6 +34,8 @@ interface DonutData {
   label: string;
   value: number;
   color: string;
+  /** Amount shown in the legend when `value` is only a placeholder slice. */
+  displayValue?: number;
 }
 
 function PaymentDonutChart({ 
@@ -130,7 +132,7 @@ function PaymentDonutChart({
             <View style={[donutStyles.legendDot, { backgroundColor: item.color }]} />
             <Text style={donutStyles.legendLabel}>{item.label}</Text>
             <Text style={[donutStyles.legendValue, { color: item.color }]}>
-              {formatCurrency(item.value)}
+              {formatCurrency(item.displayValue ?? item.value)}
             </Text>
           </View>
         ))}
@@ -365,7 +367,9 @@ export default function PaymentsScreen() {
   // Donut chart data
   const chartData: DonutData[] = [
     { label: t('payments.paid'), value: totalPaid, color: '#10B981' },
-    { label: t('payments.pending'), value: totalPending || (grandTotal === 0 ? 1 : 0), color: '#F59E0B' },
+    // With no payments yet, a 1-unit slice keeps the ring visible; the legend
+    // must still show the real pending amount ($0), not that placeholder.
+    { label: t('payments.pending'), value: totalPending || (grandTotal === 0 ? 1 : 0), displayValue: totalPending, color: '#F59E0B' },
   ];
   if (totalLate > 0) {
     chartData.push({ label: t('payments.late'), value: totalLate, color: '#EF4444' });

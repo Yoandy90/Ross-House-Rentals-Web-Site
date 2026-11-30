@@ -17,6 +17,7 @@ import * as FileSystem from 'expo-file-system/legacy';
 import * as Sharing from 'expo-sharing';
 import SignaturePad from '../src/components/SignaturePad';
 import { useColors } from '../src/constants/theme';
+import { parseServerDate } from '../src/utils/formatters';
 
 type Room = ChecklistRoom;
 
@@ -310,7 +311,7 @@ export default function AdminInspectionDetailScreen() {
             <Ionicons name="calendar-outline" size={18} color={C.textMuted} />
             <Text style={styles.infoLabel}>Fecha:</Text>
             <Text style={styles.infoValue}>
-              {inspection.scheduled_date ? new Date(inspection.scheduled_date).toLocaleDateString('es-ES') : 'Sin fecha'}
+              {inspection.scheduled_date ? parseServerDate(inspection.scheduled_date).toLocaleDateString('es-ES') : 'Sin fecha'}
             </Text>
           </View>
           <View style={styles.infoRow}>
@@ -400,7 +401,7 @@ export default function AdminInspectionDetailScreen() {
               <View style={styles.signaturePreview}>
                 <Image source={{ uri: inspection.admin_signature }} style={styles.signatureImage} resizeMode="contain" />
                 <Text style={styles.signatureDate}>
-                  Firmado: {inspection.admin_signature_date ? new Date(inspection.admin_signature_date).toLocaleString('es-ES') : ''}
+                  Firmado: {inspection.admin_signature_date ? parseServerDate(inspection.admin_signature_date).toLocaleString('es-ES') : ''}
                 </Text>
               </View>
             ) : (
@@ -426,7 +427,7 @@ export default function AdminInspectionDetailScreen() {
               <View style={styles.signaturePreview}>
                 <Image source={{ uri: inspection.tenant_signature }} style={styles.signatureImage} resizeMode="contain" />
                 <Text style={styles.signatureDate}>
-                  Firmado: {inspection.tenant_signature_date ? new Date(inspection.tenant_signature_date).toLocaleString('es-ES') : ''}
+                  Firmado: {inspection.tenant_signature_date ? parseServerDate(inspection.tenant_signature_date).toLocaleString('es-ES') : ''}
                 </Text>
               </View>
             ) : inspection.pending_tenant_signature || inspection.status === 'pending_signature' ? (

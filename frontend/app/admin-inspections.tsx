@@ -10,6 +10,7 @@ import { useRouter } from 'expo-router';
 import { useAuth } from '../src/contexts/AuthContext';
 import { apiCall } from '../src/utils/api';
 import { useColors } from '../src/constants/theme';
+import { parseServerDate } from '../src/utils/formatters';
 
 interface Inspection {
   _id: string;
@@ -218,7 +219,7 @@ export default function AdminInspectionsScreen() {
                 <View style={styles.infoRow}>
                   <Ionicons name="calendar-outline" size={14} color={C.textMuted} />
                   <Text style={styles.infoText}>
-                    {insp.scheduled_date ? new Date(insp.scheduled_date).toLocaleDateString('es-ES') : 'Sin fecha'}
+                    {insp.scheduled_date ? parseServerDate(insp.scheduled_date).toLocaleDateString('es-ES') : 'Sin fecha'}
                   </Text>
                 </View>
 

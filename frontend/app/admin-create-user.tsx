@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState } from 'react';
 import {
   View,
   Text,
@@ -18,17 +18,9 @@ import { LinearGradient } from 'expo-linear-gradient';
 import { apiCall } from '../src/utils/api';
 import { useColors, Spacing, FontSizes, BorderRadius } from '../src/constants/theme';
 
-interface Property {
-  _id: string;
-  name: string;
-  address: string;
-}
-
 const USER_ROLES = [
   { value: 'tenant', label: 'Inquilino', icon: 'home', color: '#3B82F6', desc: 'Puede ver su contrato, pagar renta y reportar mantenimiento' },
   { value: 'landlord', label: 'Propietario', icon: 'business', color: '#10B981', desc: 'Puede ver sus propiedades, ingresos y gestionar inquilinos' },
-  { value: 'buyer', label: 'Comprador', icon: 'key', color: '#8B5CF6', desc: 'Puede buscar propiedades y solicitar información' },
-  { value: 'admin', label: 'Administrador', icon: 'shield-checkmark', color: '#C8102E', desc: 'Acceso completo al sistema' },
 ];
 
 export default function AdminCreateUserScreen() {
@@ -37,10 +29,7 @@ export default function AdminCreateUserScreen() {
   const insets = useSafeAreaInsets();
   const router = useRouter();
 
-  const [properties, setProperties] = useState<Property[]>([]);
-  const [loading, setLoading] = useState(true);
   const [submitting, setSubmitting] = useState(false);
-  const [showPropertyPicker, setShowPropertyPicker] = useState(false);
 
   // Form fields
   const [firstName, setFirstName] = useState('');
@@ -48,24 +37,8 @@ export default function AdminCreateUserScreen() {
   const [email, setEmail] = useState('');
   const [phone, setPhone] = useState('');
   const [role, setRole] = useState('tenant');
-  const [selectedProperty, setSelectedProperty] = useState<Property | null>(null);
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
-
-  useEffect(() => {
-    fetchProperties();
-  }, []);
-
-  const fetchProperties = async () => {
-    try {
-      const data = await apiCall('/admin/properties');
-      setProperties(data.properties || data || []);
-    } catch (err) {
-      console.log('Error fetching properties:', err);
-    } finally {
-      setLoading(false);
-    }
-  };
 
   const generatePassword = () => {
     const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZabcdefghjkmnpqrstuvwxyz23456789';
@@ -91,25 +64,33 @@ export default function AdminCreateUserScreen() {
       Alert.alert('Error', 'La contraseña debe tener al menos 6 caracteres');
       return;
     }
-    if (role === 'tenant' && !selectedProperty) {
-      Alert.alert('Error', 'Selecciona una propiedad para el inquilino');
-      return;
-    }
-
     setSubmitting(true);
     try {
-      await apiCall('/admin/users', {
-        method: 'POST',
-        body: {
-          first_name: firstName.trim(),
-          last_name: lastName.trim(),
-          email: email.trim().toLowerCase(),
-          phone: phone.trim(),
-          role,
-          password,
-          property_id: role === 'tenant' ? selectedProperty?._id : null,
-        },
-      });
+      // The backend has no generic /admin/users route: tenants and owners each
+      // have their own endpoint. The property is assigned later by the lease.
+      if (role === 'tenant') {
+        await apiCall('/admin/tenants', {
+          method: 'POST',
+          body: {
+            first_name: firstName.trim(),
+            last_name: lastName.trim(),
+            email: email.trim().toLowerCase(),
+            phone: phone.trim(),
+            password,
+            send_welcome: true,
+          },
+        });
+      } else {
+        await apiCall('/admin/owners', {
+          method: 'POST',
+          body: {
+            name: `${firstName.trim()} ${lastName.trim()}`,
+            email: email.trim().toLowerCase(),
+            phone: phone.trim(),
+            password,
+          },
+        });
+      }
 
       Alert.alert(
         'Éxito',
@@ -122,14 +103,6 @@ export default function AdminCreateUserScreen() {
       setSubmitting(false);
     }
   };
-
-  if (loading) {
-    return (
-      <View style={[styles.center, { paddingTop: insets.top }]}>
-        <ActivityIndicator size="large" color={Colors.brandRed} />
-      </View>
-    );
-  }
 
   return (
     <View style={styles.root}>
@@ -151,7 +124,7 @@ export default function AdminCreateUserScreen() {
             </TouchableOpacity>
             <View style={{ flex: 1 }}>
               <Text style={styles.headerTitle}>Nuevo Usuario</Text>
-              <Text style={styles.headerSubtitle}>Crear inquilino, propietario o admin</Text>
+              <Text style={styles.headerSubtitle}>Crear inquilino o propietario</Text>
             </View>
           </View>
 
@@ -231,36 +204,10 @@ export default function AdminCreateUserScreen() {
             />
           </View>
 
-          {/* Property Selector for Tenants */}
           {role === 'tenant' && (
-            <>
-              <Text style={styles.label}>Propiedad Asignada *</Text>
-              <TouchableOpacity
-                style={styles.selector}
-                onPress={() => setShowPropertyPicker(!showPropertyPicker)}
-              >
-                <Ionicons name="business" size={18} color={Colors.brandRed} />
-                <Text style={[styles.selectorText, !selectedProperty && { color: Colors.textMuted }]}>
-                  {selectedProperty?.name || 'Seleccionar propiedad'}
-                </Text>
-                <Ionicons name="chevron-down" size={18} color={Colors.textMuted} />
-              </TouchableOpacity>
-
-              {showPropertyPicker && (
-                <View style={styles.pickerList}>
-                  {properties.map((p) => (
-                    <TouchableOpacity
-                      key={p._id}
-                      style={[styles.pickerItem, selectedProperty?._id === p._id && styles.pickerItemActive]}
-                      onPress={() => { setSelectedProperty(p); setShowPropertyPicker(false); }}
-                    >
-                      <Text style={styles.pickerItemText}>{p.name}</Text>
-                      <Text style={styles.pickerItemSub}>{p.address}</Text>
-                    </TouchableOpacity>
-                  ))}
-                </View>
-              )}
-            </>
+            <Text style={styles.roleDesc}>
+              La propiedad se asigna al crear el contrato del inquilino.
+            </Text>
           )}
 
           {/* Password */}

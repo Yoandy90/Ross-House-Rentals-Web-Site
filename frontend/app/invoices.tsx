@@ -18,6 +18,7 @@ import * as FileSystem from 'expo-file-system/legacy';
 import * as Sharing from 'expo-sharing';
 import { apiCall } from '../src/utils/api';
 import { Spacing, FontSizes, BorderRadius, Shadows, useColors } from '../src/constants/theme';
+import { parseServerDate } from '../src/utils/formatters';
 
 interface InvoiceItem {
   id: string;
@@ -144,7 +145,7 @@ export default function InvoicesHistoryScreen() {
   const formatDateShort = (iso: string | null) => {
     if (!iso) return '';
     try {
-      return new Date(iso).toLocaleDateString('es-MX', {
+      return parseServerDate(iso).toLocaleDateString('es-MX', {
         day: '2-digit',
         month: 'short',
         year: 'numeric',

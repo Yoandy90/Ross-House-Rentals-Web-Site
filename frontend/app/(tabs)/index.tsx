@@ -302,7 +302,7 @@ export default function HomeScreen() {
               <MiniStatCard
                 icon={isPaid ? 'checkmark-circle' : 'time-outline'}
                 iconColor={isPaid ? C.success : C.warning}
-                value={isPaid ? t('home.paid') : `${Math.abs(days)} ${t('home.days')}`}
+                value={isPaid ? t('home.paid') : `${Math.abs(days)} ${Math.abs(days) === 1 ? t('home.day') : t('home.days')}`}
                 label={isPaid ? t('home.status') : days >= 0 ? t('home.remaining') : t('home.overdue_label')}
               />
               <MiniStatCard
@@ -333,7 +333,7 @@ export default function HomeScreen() {
                 {isPaid ? (
                   <Badge label={t('home.paid')} variant="success" />
                 ) : days > 0 ? (
-                  <Badge label={t('home.due_in', { days })} variant={days <= 5 ? 'warning' : 'info'} />
+                  <Badge label={days === 1 ? t('home.due_in_single') : t('home.due_in', { days })} variant={days <= 5 ? 'warning' : 'info'} />
                 ) : days === 0 ? (
                   <Badge label={t('home.due_today')} variant="warning" />
                 ) : (

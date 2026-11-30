@@ -10,6 +10,8 @@ interface SignaturePadProps {
   onCancel: () => void;
   signerName: string;
   signerRole: 'admin' | 'tenant';
+  /** What is being signed. Defaults to an inspection (the original use). */
+  context?: 'inspection' | 'contract';
 }
 
 const { width: SCREEN_WIDTH } = Dimensions.get('window');
@@ -21,7 +23,18 @@ const CANVAS_STYLE = `.m-signature-pad { box-shadow: none; border: none; margin:
   .m-signature-pad--footer { display: none; }
   body, html { width: 100%; height: 100%; background: #ffffff; }`;
 
-export default function SignaturePad({ onSave, onCancel, signerName, signerRole }: SignaturePadProps) {
+const SIGNER_LABELS = {
+  inspection: { admin: 'Inspector', tenant: 'Inquilino' },
+  contract: { admin: 'Arrendador', tenant: 'Inquilino' },
+} as const;
+
+const LEGAL_TEXT = {
+  inspection: 'Al firmar, confirmo que he revisado esta inspección y estoy de acuerdo con los hallazgos documentados.',
+  contract: 'Al firmar, confirmo que he leído este contrato de arrendamiento y acepto sus términos.',
+} as const;
+
+export default function SignaturePad({ onSave, onCancel, signerName, signerRole, context = 'inspection' }: SignaturePadProps) {
+  const signerLabel = SIGNER_LABELS[context][signerRole];
   const sigRef = useRef<SignatureViewRef>(null);
   const [hasStrokes, setHasStrokes] = useState(false);
 
@@ -57,7 +70,7 @@ export default function SignaturePad({ onSave, onCancel, signerName, signerRole 
         <View>
           <Text style={styles.headerTitle}>Firma Digital</Text>
           <Text style={styles.headerSubtitle}>
-            {signerRole === 'admin' ? '👨‍💼 Inspector' : '🏠 Inquilino'}: {signerName}
+            {signerRole === 'admin' ? '👨‍💼' : '🏠'} {signerLabel}: {signerName}
           </Text>
         </View>
       </View>
@@ -88,13 +101,13 @@ export default function SignaturePad({ onSave, onCancel, signerName, signerRole 
         {/* Signature Line */}
         <View style={styles.signatureLine}>
           <View style={styles.line} />
-          <Text style={styles.signatureLabel}>Firma de {signerRole === 'admin' ? 'Inspector' : 'Inquilino'}</Text>
+          <Text style={styles.signatureLabel}>Firma del {signerLabel}</Text>
         </View>
       </View>
 
       {/* Legal Text */}
       <Text style={styles.legalText}>
-        Al firmar, confirmo que he revisado esta inspección y estoy de acuerdo con los hallazgos documentados.
+        {LEGAL_TEXT[context]}
       </Text>
 
       {/* Action Buttons */}

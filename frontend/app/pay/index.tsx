@@ -319,11 +319,17 @@ export default function PayRentScreen() {
       )}
 
       {/* Bank Transfer */}
-      {methods.bank_transfer?.enabled && (
+      {methods.bank_transfer?.enabled && (() => {
+        // The API's unconfigured default is an English placeholder.
+        const rawBank = (methods.bank_transfer.bank_name || '').trim();
+        const bankName = !rawBank || rawBank === 'Contact office for details'
+          ? (lang === 'es' ? 'Contacta a la oficina para los datos' : 'Contact the office for details')
+          : rawBank;
+        return (
         <TouchableOpacity style={styles.methodCard} activeOpacity={0.8} onPress={() => {
           Alert.alert(
             lang === 'es' ? 'Transferencia Bancaria' : 'Bank Transfer',
-            `${methods.bank_transfer.bank_name || ''}\n${methods.bank_transfer.account_name || ''}`,
+            `${bankName}\n${methods.bank_transfer.account_name || ''}`,
           );
         }}>
           <View style={[styles.methodAccent, { backgroundColor: C.info }]} />
@@ -334,12 +340,13 @@ export default function PayRentScreen() {
             </View>
             <View style={styles.methodInfo}>
               <Text style={styles.methodTitle}>{lang === 'es' ? 'Transferencia Bancaria' : 'Bank Transfer'}</Text>
-              <Text style={styles.methodDesc}>{methods.bank_transfer.bank_name || ''}</Text>
+              <Text style={styles.methodDesc}>{bankName}</Text>
             </View>
             <Ionicons name="chevron-forward" size={20} color={C.textMuted} />
           </View>
         </TouchableOpacity>
-      )}
+        );
+      })()}
 
       {/* No payment methods configured */}
       {!paymentConfig?.stripe_enabled && !methods.zelle?.enabled && !methods.cashapp?.enabled && !methods.money_order?.enabled && (
