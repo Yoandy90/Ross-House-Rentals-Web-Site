@@ -10,6 +10,7 @@ import { useRouter } from 'expo-router';
 import { useAuth } from '../src/contexts/AuthContext';
 import { apiCall } from '../src/utils/api';
 import { useColors } from '../src/constants/theme';
+import { parseServerDate } from '../src/utils/formatters';
 
 interface Inspection {
   _id: string;
@@ -17,6 +18,7 @@ interface Inspection {
   property_address: string;
   inspection_type: 'move_in' | 'move_out' | 'routine';
   status: string;
+  disputed?: boolean;
   scheduled_date: string;
   admin_signature?: string;
   tenant_signature?: string;
@@ -29,7 +31,7 @@ const STATUS_CONFIG: Record<string, { label: string; color: string; bg: string; 
   in_progress: { label: 'En Progreso', color: '#3b82f6', bg: 'rgba(59,130,246,0.1)', icon: 'hourglass-outline' },
   pending_signature: { label: 'Esperando Tu Firma', color: '#ec4899', bg: 'rgba(236,72,153,0.15)', icon: 'create-outline' },
   completed: { label: 'Completada', color: '#10b981', bg: 'rgba(16,185,129,0.1)', icon: 'checkmark-circle-outline' },
-  disputed: { label: 'Disputada', color: '#ef4444', bg: 'rgba(239,68,68,0.1)', icon: 'alert-circle-outline' },
+  disputed: { label: 'Objetada', color: '#ef4444', bg: 'rgba(239,68,68,0.1)', icon: 'alert-circle-outline' },
 };
 
 const TYPE_CONFIG: Record<string, { label: string; color: string; icon: keyof typeof Ionicons.glyphMap }> = {
@@ -154,7 +156,10 @@ export default function TenantInspectionsScreen() {
             </View>
           ) : (
             filteredInspections.map((insp) => {
-              const status = STATUS_CONFIG[insp.status] || STATUS_CONFIG.pending;
+              // An objection does not change the inspection status; the API flags it.
+              const status = insp.disputed
+                ? STATUS_CONFIG.disputed
+                : STATUS_CONFIG[insp.status] || STATUS_CONFIG.pending;
               const type = TYPE_CONFIG[insp.inspection_type] || TYPE_CONFIG.routine;
               const needsSignature = insp.pending_tenant_signature || insp.status === 'pending_signature';
 
@@ -191,7 +196,7 @@ export default function TenantInspectionsScreen() {
                     <View style={styles.dateRow}>
                       <Ionicons name="calendar-outline" size={14} color="#666" />
                       <Text style={styles.dateText}>
-                        {new Date(insp.scheduled_date || insp.created_at).toLocaleDateString('es-MX', {
+                        {parseServerDate(insp.scheduled_date || insp.created_at).toLocaleDateString('es-MX', {
                           year: 'numeric', month: 'short', day: 'numeric'
                         })}
                       </Text>

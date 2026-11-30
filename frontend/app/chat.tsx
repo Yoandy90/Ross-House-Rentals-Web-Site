@@ -24,6 +24,7 @@ import * as Sharing from 'expo-sharing';
 import { apiCall } from '../src/utils/api';
 import { useAuth } from '../src/contexts/AuthContext';
 import { Spacing, FontSizes, BorderRadius, Shadows, useColors } from '../src/constants/theme';
+import { parseServerDate } from '../src/utils/formatters';
 
 interface Message {
   _id: string;
@@ -251,7 +252,7 @@ export default function ChatScreen() {
   const formatTime = (dateStr: string) => {
     if (!dateStr) return '';
     try {
-      const date = new Date(dateStr);
+      const date = parseServerDate(dateStr);
       return date.toLocaleTimeString(lang === 'es' ? 'es' : 'en', {
         hour: '2-digit',
         minute: '2-digit',
@@ -264,7 +265,7 @@ export default function ChatScreen() {
   const formatDateSeparator = (dateStr: string) => {
     if (!dateStr) return '';
     try {
-      const date = new Date(dateStr);
+      const date = parseServerDate(dateStr);
       const now = new Date();
       const diff = now.getTime() - date.getTime();
       const days = Math.floor(diff / (1000 * 60 * 60 * 24));
@@ -281,8 +282,8 @@ export default function ChatScreen() {
 
   const shouldShowDate = (index: number): boolean => {
     if (index === 0) return true;
-    const current = new Date(messages[index].created_at).toDateString();
-    const prev = new Date(messages[index - 1].created_at).toDateString();
+    const current = parseServerDate(messages[index].created_at).toDateString();
+    const prev = parseServerDate(messages[index - 1].created_at).toDateString();
     return current !== prev;
   };
 

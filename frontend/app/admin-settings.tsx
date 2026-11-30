@@ -74,14 +74,8 @@ export default function AdminSettingsScreen() {
     setSettings(newSettings);
     setSaving(true);
     try {
+      // These toggles are per-device; the backend has no preferences endpoint.
       await AsyncStorage.setItem(SETTINGS_KEY, JSON.stringify(newSettings));
-      // Also save to backend for sync across devices
-      await apiCall('/user/preferences', {
-        method: 'POST',
-        body: JSON.stringify({
-          preferences: newSettings,
-        }),
-      }).catch(() => {}); // Silently fail if backend doesn't have this endpoint
     } catch (err) {
       console.log('Error saving settings:', err);
     } finally {

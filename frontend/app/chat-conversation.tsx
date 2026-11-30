@@ -23,6 +23,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { LinearGradient } from 'expo-linear-gradient';
 import { apiCall } from '../src/utils/api';
 import { Spacing, FontSizes, BorderRadius, useColors } from '../src/constants/theme';
+import { parseServerDate } from '../src/utils/formatters';
 
 interface Message {
   _id: string;
@@ -158,12 +159,12 @@ export default function ChatConversationScreen() {
   };
 
   const formatTime = (dateStr: string) => {
-    const date = new Date(dateStr);
+    const date = parseServerDate(dateStr);
     return date.toLocaleTimeString('es-MX', { hour: '2-digit', minute: '2-digit' });
   };
 
   const formatDate = (dateStr: string) => {
-    const date = new Date(dateStr);
+    const date = parseServerDate(dateStr);
     const today = new Date();
     const yesterday = new Date(today);
     yesterday.setDate(yesterday.getDate() - 1);

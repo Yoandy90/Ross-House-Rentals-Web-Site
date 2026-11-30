@@ -25,6 +25,7 @@ import { LinearGradient } from 'expo-linear-gradient';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { apiCall } from '../src/utils/api';
 import { useColors, Spacing, FontSizes, BorderRadius } from '../src/constants/theme';
+import { parseServerDate } from '../src/utils/formatters';
 
 const { width: SCREEN_WIDTH } = Dimensions.get('window');
 
@@ -340,7 +341,7 @@ export default function AdminMessagesScreen({ embedded }: { embedded?: boolean }
 
   const formatTime = (dateStr: string) => {
     if (!dateStr) return '';
-    const date = new Date(dateStr);
+    const date = parseServerDate(dateStr);
     const now = new Date();
     const diffMs = now.getTime() - date.getTime();
     const diffMins = Math.floor(diffMs / 60000);

@@ -16,6 +16,7 @@ import Animated, {
 } from 'react-native-reanimated';
 import * as SplashScreen from 'expo-splash-screen';
 import { useAuth } from '../src/contexts/AuthContext';
+import { getToken } from '../src/utils/api';
 import { Colors } from '../src/constants/theme';
 
 // Keep the native splash visible while we mount our animated one — prevents
@@ -97,7 +98,12 @@ export default function Index() {
     const checkFlow = async () => {
       try {
         const onboardingDone = await AsyncStorage.getItem('onboarding_completed');
-        if (!onboardingDone) {
+        // Someone who already has a session has used the app: never send them
+        // back to the intro slides (e.g. after signing in from a deep link).
+        const hasSession = !!(await getToken());
+        if (!onboardingDone && hasSession) {
+          await AsyncStorage.setItem('onboarding_completed', 'true');
+        } else if (!onboardingDone) {
           setTimeout(() => router.replace('/onboarding'), 900);
           return;
         }

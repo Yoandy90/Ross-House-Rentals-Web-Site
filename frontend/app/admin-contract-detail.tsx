@@ -9,7 +9,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { useRouter, useLocalSearchParams } from 'expo-router';
 import { getToken } from '../src/utils/api';
 import { useColors, Spacing, FontSizes, BorderRadius } from '../src/constants/theme';
-import { formatCurrency } from '../src/utils/formatters';
+import { formatCurrency, parseServerDate } from '../src/utils/formatters';
 import SignaturePad from '../src/components/SignaturePad';
 import * as Print from 'expo-print';
 import * as Sharing from 'expo-sharing';
@@ -89,6 +89,8 @@ interface Contract {
   tenant_signature?: string;
   tenant_signature_date?: string;
   pending_tenant_signature?: boolean;
+  admin_signed_at?: string;
+  tenant_signed_at?: string;
   created_at: string;
 }
 
@@ -159,24 +161,25 @@ export default function AdminContractDetailScreen() {
   const handleAdminSign = async (signatureBase64: string) => {
     setSaving(true);
     try {
-      const res = await fetch(`${API_URL}/api/admin/rental-contracts/${contractId}`, {
-        method: 'PUT',
+      // The canonical signing endpoint records the evidence and moves the lease
+      // to pending_tenant, which is what puts it in the tenant's Signing Center.
+      // (The generic PUT stores the image but never advances the status.)
+      const res = await fetch(`${API_URL}/api/admin/rental-contracts/${contractId}/sign`, {
+        method: 'POST',
         headers: {
           'Authorization': `Bearer ${token}`,
           'Content-Type': 'application/json',
         },
-        body: JSON.stringify({
-          admin_signature: signatureBase64,
-          admin_signature_date: new Date().toISOString(),
-        }),
+        body: JSON.stringify({ image_data: signatureBase64, type: 'canvas' }),
       });
 
       if (res.ok) {
-        Alert.alert('✅ Firmado', 'El contrato ha sido firmado como administrador');
+        Alert.alert('✅ Firmado', 'Contrato firmado. El inquilino ya lo tiene en su Centro de Firmas.');
         setShowSignatureModal(false);
         fetchContract();
       } else {
-        Alert.alert('Error', 'No se pudo guardar la firma');
+        const data = await res.json().catch(() => ({}));
+        Alert.alert('Error', data.detail || 'No se pudo guardar la firma');
       }
     } catch (e) {
       Alert.alert('Error', 'Error de conexión');
@@ -185,43 +188,29 @@ export default function AdminContractDetailScreen() {
     }
   };
 
-  const sendForTenantSignature = async () => {
-    if (!contract?.admin_signature) {
-      Alert.alert('Error', 'Primero debes firmar el contrato como administrador');
-      return;
+  const activateContract = async () => {
+    setSaving(true);
+    try {
+      const res = await fetch(`${API_URL}/api/admin/rental-contracts/${contractId}/status`, {
+        method: 'PATCH',
+        headers: {
+          'Authorization': `Bearer ${token}`,
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({ status: 'active' }),
+      });
+      if (res.ok) {
+        Alert.alert('✅ Contrato activo', 'La propiedad queda rentada a este inquilino.');
+        fetchContract();
+      } else {
+        const data = await res.json().catch(() => ({}));
+        Alert.alert('Error', data.detail || 'No se pudo activar el contrato');
+      }
+    } catch (e) {
+      Alert.alert('Error', 'Error de conexión');
+    } finally {
+      setSaving(false);
     }
-
-    Alert.alert(
-      '📱 Enviar para Firma',
-      `El inquilino "${contract.tenant_name}" recibirá una notificación para firmar el contrato desde su app.`,
-      [
-        { text: 'Cancelar', style: 'cancel' },
-        {
-          text: 'Enviar',
-          onPress: async () => {
-            setSaving(true);
-            try {
-              const res = await fetch(`${API_URL}/api/admin/rental-contracts/${contractId}/send-for-signature`, {
-                method: 'POST',
-                headers: { 'Authorization': `Bearer ${token}` },
-              });
-
-              if (res.ok) {
-                Alert.alert('✅ Enviado', 'El inquilino recibirá una notificación');
-                fetchContract();
-              } else {
-                const data = await res.json();
-                Alert.alert('Error', data.detail || 'No se pudo enviar');
-              }
-            } catch (e) {
-              Alert.alert('Error', 'Error de conexión');
-            } finally {
-              setSaving(false);
-            }
-          }
-        }
-      ]
-    );
   };
 
   const generatePDF = async () => {
@@ -373,6 +362,10 @@ export default function AdminContractDetailScreen() {
       pending: { label: 'Pendiente', color: '#f59e0b', bg: 'rgba(245,158,11,0.1)' },
       draft: { label: 'Borrador', color: '#6b7280', bg: 'rgba(107,114,128,0.1)' },
       pending_signature: { label: 'Esperando Firma', color: '#ec4899', bg: 'rgba(236,72,153,0.1)' },
+      pending_tenant: { label: 'Esperando al Inquilino', color: '#ec4899', bg: 'rgba(236,72,153,0.1)' },
+      pending_landlord: { label: 'Esperando al Propietario', color: '#ec4899', bg: 'rgba(236,72,153,0.1)' },
+      pending_signatures: { label: 'Esperando Firmas', color: '#ec4899', bg: 'rgba(236,72,153,0.1)' },
+      pending_activation: { label: 'Listo para Activar', color: '#3b82f6', bg: 'rgba(59,130,246,0.1)' },
       signed: { label: 'Firmado', color: '#3b82f6', bg: 'rgba(59,130,246,0.1)' },
       expired: { label: 'Expirado', color: '#ef4444', bg: 'rgba(239,68,68,0.1)' },
     };
@@ -522,7 +515,8 @@ export default function AdminContractDetailScreen() {
                     <Ionicons name="checkmark-circle" size={24} color="#10b981" />
                     <Text style={styles.signedText}>Firmado</Text>
                     <Text style={styles.signedDate}>
-                      {contract.admin_signature_date && new Date(contract.admin_signature_date).toLocaleDateString('es-MX')}
+                      {(contract.admin_signature_date || contract.admin_signed_at) &&
+                        parseServerDate(contract.admin_signature_date || contract.admin_signed_at || '').toLocaleDateString('es-MX')}
                     </Text>
                   </View>
                 ) : (
@@ -541,29 +535,34 @@ export default function AdminContractDetailScreen() {
                     <Ionicons name="checkmark-circle" size={24} color="#10b981" />
                     <Text style={styles.signedText}>Firmado</Text>
                     <Text style={styles.signedDate}>
-                      {contract.tenant_signature_date && new Date(contract.tenant_signature_date).toLocaleDateString('es-MX')}
+                      {(contract.tenant_signature_date || contract.tenant_signed_at) &&
+                        parseServerDate(contract.tenant_signature_date || contract.tenant_signed_at || '').toLocaleDateString('es-MX')}
                     </Text>
                   </View>
-                ) : contract.pending_tenant_signature ? (
+                ) : contract.admin_signature ? (
                   <View style={styles.pendingBox}>
                     <Ionicons name="hourglass-outline" size={24} color="#ec4899" />
                     <Text style={styles.pendingText}>Esperando</Text>
+                    <Text style={styles.signedDate}>En su Centro de Firmas</Text>
                   </View>
                 ) : (
-                  <TouchableOpacity 
-                    style={[styles.sendSignBtn, !contract.admin_signature && styles.disabledBtn]} 
-                    onPress={sendForTenantSignature}
-                    disabled={!contract.admin_signature}
-                  >
-                    <Ionicons name="send" size={16} color={contract.admin_signature ? '#ec4899' : '#666'} />
-                    <Text style={[styles.sendSignBtnText, !contract.admin_signature && { color: '#666' }]}>
-                      Enviar para Firma
-                    </Text>
-                  </TouchableOpacity>
+                  <View style={styles.pendingBox}>
+                    <Ionicons name="lock-closed-outline" size={22} color="#666" />
+                    <Text style={[styles.pendingText, { color: '#888' }]}>Firma primero</Text>
+                  </View>
                 )}
               </View>
             </View>
           </View>
+
+          {contract.status === 'pending_activation' && (
+            <TouchableOpacity style={styles.actionBtn} onPress={activateContract} disabled={saving}>
+              <LinearGradient colors={['#10b981', '#059669']} style={styles.actionBtnGradient}>
+                <Ionicons name="checkmark-done" size={20} color="#fff" />
+                <Text style={styles.actionBtnText}>Activar Contrato</Text>
+              </LinearGradient>
+            </TouchableOpacity>
+          )}
 
           {/* Consent Forms Section */}
           <View style={styles.card}>
@@ -632,6 +631,7 @@ export default function AdminContractDetailScreen() {
               onCancel={() => setShowSignatureModal(false)}
               signerName="Administrador"
               signerRole="admin"
+              context="contract"
             />
             {saving && (
               <View style={styles.savingOverlay}>

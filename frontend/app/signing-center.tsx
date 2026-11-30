@@ -20,6 +20,7 @@ import Svg, { Path, G, Line, Circle } from 'react-native-svg';
 import { apiCall } from '../src/utils/api';
 import { Spacing, FontSizes, BorderRadius, Shadows, useColors } from '../src/constants/theme';
 import { GaugeChart, MiniStatCard } from '../src/components/ui/GaugeChart';
+import { formatCurrency } from '../src/utils/formatters';
 
 // ─── Types ─────────────────────────────────────────────
 interface PendingDoc {
@@ -293,6 +294,17 @@ const createCS = (C: any) => StyleSheet.create({
 // ═══════════════════════════════════════════════════════
 //  Main Signing Center Screen
 // ═══════════════════════════════════════════════════════
+
+const SIGNER_ROLE_LABELS: Record<string, string> = {
+  admin: 'Administración',
+  tenant: 'Inquilino',
+  landlord: 'Propietario',
+};
+
+/** "Renta: $1250.0/mes" (as the API sends it) -> "Renta: $1,250/mes" */
+const formatAmounts = (text: string) =>
+  (text || '').replace(/\$(\d+(?:\.\d+)?)/g, (_, n) => formatCurrency(Number(n)));
+
 export default function SigningCenterScreen() {
   const C = useColors();
   const S = React.useMemo(() => createS(C), [C]);
@@ -476,7 +488,7 @@ export default function SigningCenterScreen() {
 
                 <View style={S.docInfo}>
                   <Text style={S.docTitle} numberOfLines={1}>{doc.title}</Text>
-                  <Text style={S.docDesc} numberOfLines={1}>{doc.description}</Text>
+                  <Text style={S.docDesc} numberOfLines={1}>{formatAmounts(doc.description)}</Text>
                   {doc.property_address && (
                     <View style={S.docAddressRow}>
                       <Ionicons name="location-outline" size={11} color={C.textDim} />
@@ -501,10 +513,13 @@ export default function SigningCenterScreen() {
               {/* Signature status dots */}
               {doc.signatures && (
                 <View style={S.sigDotsRow}>
-                  {Object.entries(doc.signatures).map(([role, isSigned]) => (
+                  {Object.entries(doc.signatures)
+                    // Only show the landlord dot when the lease actually has one.
+                    .filter(([role]) => role !== 'landlord' || !!doc.parties?.landlord)
+                    .map(([role, isSigned]) => (
                     <View key={role} style={S.sigDot}>
                       <View style={[S.sigDotCircle, { backgroundColor: isSigned ? C.success : 'rgba(255,255,255,0.06)' }]} />
-                      <Text style={S.sigDotLabel}>{role}</Text>
+                      <Text style={S.sigDotLabel}>{SIGNER_ROLE_LABELS[role] || role}</Text>
                     </View>
                   ))}
                 </View>

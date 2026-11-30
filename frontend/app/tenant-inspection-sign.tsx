@@ -12,6 +12,7 @@ import { apiCall } from '../src/utils/api';
 import { useColors } from '../src/constants/theme';
 import SignaturePad from '../src/components/SignaturePad';
 import { roomsFromApi } from '../src/utils/inspectionRooms';
+import { parseServerDate } from '../src/utils/formatters';
 
 interface Inspection {
   _id: string;
@@ -27,6 +28,7 @@ interface Inspection {
   admin_signature_date?: string;
   tenant_signature?: string;
   tenant_comments?: string;
+  disputed?: boolean;
 }
 
 const CONDITIONS: Record<string, { label: string; color: string; icon: keyof typeof Ionicons.glyphMap }> = {
@@ -187,7 +189,7 @@ export default function TenantInspectionSignScreen() {
             <View style={styles.infoRow}>
               <Ionicons name="calendar-outline" size={18} color="#888" />
               <Text style={styles.infoText}>
-                {new Date(inspection.scheduled_date).toLocaleDateString('es-MX', {
+                {parseServerDate(inspection.scheduled_date).toLocaleDateString('es-MX', {
                   weekday: 'long', year: 'numeric', month: 'long', day: 'numeric'
                 })}
               </Text>
@@ -213,20 +215,25 @@ export default function TenantInspectionSignScreen() {
                 <Text style={styles.signatureLabel}>Administrador</Text>
                 {inspection.admin_signature_date && (
                   <Text style={styles.signatureDate}>
-                    {new Date(inspection.admin_signature_date).toLocaleDateString('es-MX')}
+                    {parseServerDate(inspection.admin_signature_date).toLocaleDateString('es-MX')}
                   </Text>
                 )}
               </View>
               <View style={styles.signatureDivider} />
               <View style={styles.signatureItem}>
                 <Ionicons
-                  name={inspection.tenant_signature ? 'checkmark-circle' : 'ellipse-outline'}
+                  name={inspection.tenant_signature ? 'checkmark-circle' : inspection.disputed ? 'alert-circle' : 'ellipse-outline'}
                   size={24}
-                  color={inspection.tenant_signature ? '#10b981' : '#ec4899'}
+                  color={inspection.tenant_signature ? '#10b981' : inspection.disputed ? '#ef4444' : '#ec4899'}
                 />
                 <Text style={styles.signatureLabel}>
-                  {alreadySigned ? 'Tu Firma' : 'Pendiente'}
+                  {alreadySigned ? 'Tu Firma' : inspection.disputed ? 'Objetada' : 'Pendiente'}
                 </Text>
+                {!alreadySigned && inspection.disputed && !!inspection.tenant_comments && (
+                  <Text style={styles.signatureDate} numberOfLines={3}>
+                    {inspection.tenant_comments}
+                  </Text>
+                )}
               </View>
             </View>
           </View>
@@ -298,13 +305,15 @@ export default function TenantInspectionSignScreen() {
         {/* Action Buttons */}
         {!alreadySigned && (
           <View style={styles.footer}>
-            <TouchableOpacity
-              style={styles.declineBtn}
-              onPress={() => setShowDeclineModal(true)}
-            >
-              <Ionicons name="close-circle-outline" size={20} color="#ef4444" />
-              <Text style={styles.declineBtnText}>Rechazar</Text>
-            </TouchableOpacity>
+            {!inspection.disputed && (
+              <TouchableOpacity
+                style={styles.declineBtn}
+                onPress={() => setShowDeclineModal(true)}
+              >
+                <Ionicons name="close-circle-outline" size={20} color="#ef4444" />
+                <Text style={styles.declineBtnText}>Rechazar</Text>
+              </TouchableOpacity>
+            )}
             <TouchableOpacity
               style={styles.signBtn}
               onPress={() => setShowSignatureModal(true)}

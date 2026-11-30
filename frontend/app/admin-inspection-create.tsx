@@ -94,6 +94,8 @@ export default function AdminInspectionCreateScreen() {
           tenant_email: selectedProperty.tenant_email || '',
           inspection_type: inspectionType,
           scheduled_date: scheduledDate,
+          // The API reads `inspector`; without it the inspection shows the admin's email.
+          inspector: user?.name || 'Admin',
           inspector_name: user?.name || 'Admin',
           notes: notes,
         },

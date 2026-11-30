@@ -18,6 +18,7 @@ import {
   addNotificationReceivedListener,
 } from '../src/utils/pushNotifications';
 import { Spacing, FontSizes, BorderRadius, Shadows, useColors } from '../src/constants/theme';
+import { parseServerDate } from '../src/utils/formatters';
 
 interface Notification {
   id: string;
@@ -108,7 +109,7 @@ export default function NotificationsScreen() {
   const formatTime = (dateStr: string) => {
     if (!dateStr) return '';
     try {
-      const date = new Date(dateStr);
+      const date = parseServerDate(dateStr);
       const now = new Date();
       const diffMs = now.getTime() - date.getTime();
       const diffMins = Math.floor(diffMs / 60000);

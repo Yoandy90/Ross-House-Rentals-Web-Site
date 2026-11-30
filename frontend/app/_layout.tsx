@@ -1,16 +1,41 @@
-import React from 'react';
-import { Stack } from 'expo-router';
+import React, { useEffect } from 'react';
+import { Stack, useRouter, useSegments } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
-import { AuthProvider } from '../src/contexts/AuthContext';
+import { AuthProvider, useAuth } from '../src/contexts/AuthContext';
 import { ThemeProvider, useTheme } from '../src/theme/ThemeContext';
 import StripeWrapper from '../src/components/StripeWrapper';
 import '../src/i18n';
+
+// Screens that only make sense for an admin. The API already rejects other
+// roles (401), but without this a tenant could open them by URL or deep link
+// and see an empty admin panel.
+const ADMIN_TABS = new Set(['dashboard', 'messages', 'finances']);
+
+function AdminRouteGuard() {
+  const { user, isLoading } = useAuth();
+  const segments = useSegments() as string[];
+  const router = useRouter();
+
+  useEffect(() => {
+    if (isLoading) return;
+    const [first, second] = segments;
+    const isAdminRoute =
+      (typeof first === 'string' && first.startsWith('admin-')) ||
+      (first === '(tabs)' && ADMIN_TABS.has(second));
+    if (isAdminRoute && user?.role !== 'admin') {
+      router.replace(user ? '/(tabs)' : '/(auth)/login');
+    }
+  }, [segments, user, isLoading, router]);
+
+  return null;
+}
 
 function ThemedStack() {
   const { colors, isDark } = useTheme();
   return (
     <>
       <StatusBar style={isDark ? 'light' : 'dark'} />
+      <AdminRouteGuard />
       <Stack
         screenOptions={{
           headerShown: false,

@@ -14,6 +14,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { apiCall } from '../src/utils/api';
 import { useAuth } from '../src/contexts/AuthContext';
 import { Spacing, FontSizes, BorderRadius, Shadows, useColors } from '../src/constants/theme';
+import { parseServerDate } from '../src/utils/formatters';
 
 interface Lease {
   id: string;
@@ -82,6 +83,30 @@ export default function ContractsScreen() {
         bg: 'rgba(245,158,11,0.1)',
         icon: 'time',
       },
+      draft: {
+        label: 'Borrador',
+        color: C.textMuted,
+        bg: 'rgba(156,163,175,0.1)',
+        icon: 'document-outline',
+      },
+      pending: {
+        label: 'Pendiente',
+        color: C.warmGold,
+        bg: 'rgba(245,158,11,0.1)',
+        icon: 'time',
+      },
+      pending_signature: {
+        label: 'Pendiente firma',
+        color: C.warmGold,
+        bg: 'rgba(245,158,11,0.1)',
+        icon: 'time',
+      },
+      pending_activation: {
+        label: 'Firmado · pendiente de activación',
+        color: '#3B82F6',
+        bg: 'rgba(59,130,246,0.1)',
+        icon: 'hourglass',
+      },
       active: {
         label: 'Activo',
         color: C.success,
@@ -101,13 +126,13 @@ export default function ContractsScreen() {
         icon: 'close-circle',
       },
     };
-    return map[status] || { label: status, color: C.textMuted, bg: 'rgba(156,163,175,0.1)', icon: 'help-circle' };
+    return map[status] || { label: 'En revisión', color: C.textMuted, bg: 'rgba(156,163,175,0.1)', icon: 'help-circle' };
   };
 
   const formatDate = (d: string) => {
     if (!d) return '—';
     try {
-      return new Date(d).toLocaleDateString('es-US', { month: 'short', day: 'numeric', year: 'numeric' });
+      return parseServerDate(d).toLocaleDateString('es-US', { month: 'short', day: 'numeric', year: 'numeric' });
     } catch {
       return d;
     }
