@@ -71,7 +71,12 @@ export async function apiCall<T = any>(
 
   if (!response.ok) {
     const errorData = await response.json().catch(() => ({}));
-    throw new Error(errorData.detail || `Error ${response.status}`);
+    const detail = errorData?.detail;
+    // FastAPI may send detail as an object or a validation list; never show "[object Object]".
+    const message = typeof detail === 'string'
+      ? detail
+      : (detail?.message || detail?.error || (Array.isArray(detail) ? detail[0]?.msg : '') || `Error ${response.status}`);
+    throw new Error(message);
   }
 
   return response.json();

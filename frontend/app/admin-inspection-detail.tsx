@@ -78,6 +78,7 @@ export default function AdminInspectionDetailScreen() {
       const sig = data.inspection?.signatures || {};
       setInspection({
         ...data.inspection,
+        inspection_type: data.inspection?.inspection_type || data.inspection?.type || 'routine',
         admin_signature: sig.admin?.signature_data_url,
         admin_signature_date: sig.admin?.signed_at,
         tenant_signature: sig.tenant?.signature_data_url,

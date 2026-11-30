@@ -78,6 +78,7 @@ interface Contract {
   end_date: string;
   rent_amount: number;
   deposit: number;
+  deposit_amount?: number;
   payment_due_day: number;
   late_fee: number;
   late_fee_amount?: number;
@@ -390,7 +391,7 @@ export default function AdminContractDetailScreen() {
     return (
       <View style={styles.loadingContainer}>
         <Ionicons name="alert-circle-outline" size={60} color={Colors.brandRed} />
-        <Text style={{ color: '#fff', marginTop: 16, fontSize: 16, textAlign: 'center', paddingHorizontal: 20 }}>
+        <Text style={{ color: Colors.textPrimary, marginTop: 16, fontSize: 16, textAlign: 'center', paddingHorizontal: 20 }}>
           {errorMsg || 'Contrato no encontrado'}
         </Text>
         <TouchableOpacity 
@@ -473,7 +474,7 @@ export default function AdminContractDetailScreen() {
               </View>
               <View style={styles.financialItem}>
                 <Text style={styles.financialLabel}>Depósito</Text>
-                <Text style={styles.financialValue}>{formatCurrency(contract.deposit || 0)}</Text>
+                <Text style={styles.financialValue}>{formatCurrency(contract.deposit_amount || contract.deposit || 0)}</Text>
               </View>
               <View style={styles.financialItem}>
                 <Text style={styles.financialLabel}>Día de Pago</Text>
@@ -646,10 +647,10 @@ export default function AdminContractDetailScreen() {
 }
 
 const createStyles = (Colors: any) => StyleSheet.create({
-  root: { flex: 1, backgroundColor: '#0a0e15' },
+  root: { flex: 1, backgroundColor: Colors.background },
   bgGradient: { ...StyleSheet.absoluteFillObject },
   container: { flex: 1 },
-  loadingContainer: { flex: 1, justifyContent: 'center', alignItems: 'center', backgroundColor: '#0a0e15' },
+  loadingContainer: { flex: 1, justifyContent: 'center', alignItems: 'center', backgroundColor: Colors.background },
 
   header: {
     flexDirection: 'row',
@@ -717,7 +718,7 @@ const createStyles = (Colors: any) => StyleSheet.create({
   tenantName: { fontSize: 18, fontWeight: '700', color: Colors.textPrimary, marginBottom: 4 },
   tenantDetail: { fontSize: 14, color: '#888' },
 
-  propertyAddress: { fontSize: 16, color: '#ccc', lineHeight: 22 },
+  propertyAddress: { fontSize: 16, color: Colors.textPrimary, lineHeight: 22 },
 
   financialGrid: {
     flexDirection: 'row',

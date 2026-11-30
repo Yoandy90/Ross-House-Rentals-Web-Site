@@ -71,7 +71,7 @@ export default function PropertyDetailScreen() {
   const insets = useSafeAreaInsets();
   const router = useRouter();
   const { user } = useAuth();
-  const params = useLocalSearchParams<{
+  const routeParams = useLocalSearchParams<{
     id: string;
     address: string;
     city: string;
@@ -88,6 +88,16 @@ export default function PropertyDetailScreen() {
     owner_type: string;
     owner_name: string;
   }>();
+  // Opened from a list, the route carries the listing; opened from a
+  // notification or link it may carry only the id. Fill the gaps from the API.
+  const [fetched, setFetched] = useState<Record<string, string>>({});
+  const params = React.useMemo(() => {
+    const merged: Record<string, string> = { ...fetched };
+    for (const [k, v] of Object.entries(routeParams)) {
+      if (v !== undefined && v !== '' && v !== '0') merged[k] = String(v);
+    }
+    return merged as typeof routeParams;
+  }, [routeParams, fetched]);
 
   const [allPhotos, setAllPhotos] = useState<PhotoItem[]>([]);
   const [selectedCategory, setSelectedCategory] = useState('all');
@@ -111,6 +121,12 @@ export default function PropertyDetailScreen() {
         const data = await apiCall(`/public/properties/${params.id}`, { auth: false });
         if (data.success && data.property) {
           const prop = data.property;
+          const asText: Record<string, string> = {};
+          for (const k of ['address', 'city', 'state', 'zip_code', 'bedrooms', 'bathrooms', 'square_feet',
+                           'rent_amount', 'sale_price', 'listing_type', 'property_type', 'description']) {
+            if (prop[k] !== undefined && prop[k] !== null) asText[k] = String(prop[k]);
+          }
+          setFetched(asText);
           const categorized = (prop.photos_categorized || []).map((p: any) => ({
             url: resolveUrl(p.url || ''),
             caption: p.caption || '',
@@ -134,9 +150,9 @@ export default function PropertyDetailScreen() {
         setLoadingPhotos(false);
       }
     };
-    if (params.id) fetchPhotos();
+    if (routeParams.id) fetchPhotos();
     else setLoadingPhotos(false);
-  }, [params.id]);
+  }, [routeParams.id]);
 
   const resolveUrl = (p: string): string => {
     if (!p) return '';
