@@ -49,7 +49,7 @@ export default function Apply() {
   const [properties, setProperties] = useState<PublicProperty[]>([])
   const [loadingProps, setLoadingProps] = useState(true)
 
-  // Fetch available properties (relative URL — Vercel proxies to real backend)
+  // Fetch available properties (relative URL — Next.js proxies /api to the backend)
   useEffect(() => {
     const fetchProps = async () => {
       try {

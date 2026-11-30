@@ -53,8 +53,9 @@ const PRIVACY_LABELS: Record<string, string> = {
   SELF_ONLY: '🔒 Solo yo',
 };
 
-// Direct-to-backend base for large file uploads (bypasses Vercel proxy limits)
-const API_BASE = process.env.NEXT_PUBLIC_BACKEND_URL || '';
+// Same-origin /api (proxied by Next.js to the backend) so the httpOnly admin
+// session cookie is sent. Large uploads are covered by proxyTimeout in next.config.js.
+const API_BASE = '';
 
 const STATUS_META: Record<string, { label: string; cls: string; Icon: any }> = {
   PUBLISH_COMPLETE: { label: 'Publicado', cls: 'bg-emerald-500/15 text-emerald-300 border-emerald-500/30', Icon: CheckCircle2 },

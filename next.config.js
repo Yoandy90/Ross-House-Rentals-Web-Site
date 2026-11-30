@@ -56,6 +56,12 @@ const nextConfig = {
   poweredByHeader: false,
   
   // API Rewrites to Railway backend
+  // The /api proxy below carries large admin uploads (TikTok videos); the
+  // default 30 s proxy timeout is too short for them.
+  experimental: {
+    proxyTimeout: 300000,
+  },
+
   async rewrites() {
     return [
       {
