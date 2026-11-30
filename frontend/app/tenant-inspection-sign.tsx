@@ -11,17 +11,7 @@ import { useAuth } from '../src/contexts/AuthContext';
 import { apiCall } from '../src/utils/api';
 import { useColors } from '../src/constants/theme';
 import SignaturePad from '../src/components/SignaturePad';
-
-interface RoomItem {
-  name: string;
-  condition: 'excellent' | 'good' | 'fair' | 'poor' | 'na';
-  notes: string;
-}
-
-interface Room {
-  room_name: string;
-  items: RoomItem[];
-}
+import { roomsFromApi } from '../src/utils/inspectionRooms';
 
 interface Inspection {
   _id: string;
@@ -32,7 +22,7 @@ interface Inspection {
   scheduled_date: string;
   inspector_name?: string;
   general_notes?: string;
-  rooms: Room[];
+  rooms: unknown;
   admin_signature?: string;
   admin_signature_date?: string;
   tenant_signature?: string;
@@ -40,11 +30,10 @@ interface Inspection {
 }
 
 const CONDITIONS: Record<string, { label: string; color: string; icon: keyof typeof Ionicons.glyphMap }> = {
-  excellent: { label: 'Excelente', color: '#10b981', icon: 'checkmark-circle' },
-  good: { label: 'Bueno', color: '#3b82f6', icon: 'thumbs-up' },
+  good: { label: 'Bueno', color: '#10b981', icon: 'checkmark-circle' },
   fair: { label: 'Regular', color: '#f59e0b', icon: 'alert-circle' },
   poor: { label: 'Malo', color: '#ef4444', icon: 'close-circle' },
-  na: { label: 'N/A', color: '#6b7280', icon: 'remove-circle' },
+  damaged: { label: 'Dañado', color: '#7f1d1d', icon: 'warning' },
 };
 
 const TYPE_LABELS: Record<string, string> = {
@@ -244,7 +233,7 @@ export default function TenantInspectionSignScreen() {
 
           {/* Rooms Checklist */}
           <Text style={styles.sectionTitle}>Detalle de Inspección</Text>
-          {(inspection.rooms || []).map((room, idx) => (
+          {roomsFromApi(inspection.rooms).map((room, idx) => (
             <View key={idx} style={styles.roomCard}>
               <TouchableOpacity
                 style={styles.roomHeader}
@@ -261,7 +250,7 @@ export default function TenantInspectionSignScreen() {
               {expandedRoom === room.room_name && (
                 <View style={styles.roomItems}>
                   {(room.items || []).map((item, iIdx) => {
-                    const cond = CONDITIONS[item.condition] || CONDITIONS.na;
+                    const cond = CONDITIONS[item.condition] || CONDITIONS.good;
                     return (
                       <View key={iIdx} style={styles.itemRow}>
                         <Text style={styles.itemName}>{item.name}</Text>
